@@ -40,8 +40,8 @@ ul,ol{list-style:none}
 .photo span{position:absolute;inset:auto 0 0;padding:34px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.6))}
 
 /* 3. TEXT RUNNING OVER THE SQUARES */
-.track{position:relative;z-index:1;pointer-events:none;margin-top:-100vh;margin-top:-100svh;padding-top:var(--start,450vh)}
-.step{width:min(500px,100vw - 72px);margin:0 auto 105vh;font-size:19px;line-height:30px}
+.track{position:relative;z-index:1;pointer-events:none;margin-top:-100vh;margin-top:-100svh;padding-top:var(--start,315vh)}
+.step{width:min(552px,100vw - 64px);margin:0 auto 105vh;font-size:21px;line-height:33px}
 .step span{background:rgba(234,238,236,.95);padding:4px 8px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .step.grow{margin-bottom:235vh} /* room for the squares to move */
 .collect{height:165vh} /* scroll room: trees gather in the corner, map opens, short hold */
@@ -62,6 +62,7 @@ ul,ol{list-style:none}
 .nomap{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;font-size:20px;line-height:1.45}
 .nomap a{margin:12px auto 0;text-align:center}
 .nomap[hidden]{display:none}
+.window .mapboxgl-scroll-zoom-blocker{display:none} /* no dark message when scrolling over the map */
 .stories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto;gap:0 40px;width:min(100% - 48px,1200px);margin:0 auto;padding:0}
 .stories{position:relative;z-index:1;margin-top:calc(110px - var(--under,0px))} /* 110px from the map block to the titles, same as from the images to Civic Green Platform */
 .stories article{display:grid;grid-template-rows:subgrid;grid-row:span 3} /* keeps the three images level */
@@ -75,7 +76,7 @@ ul,ol{list-style:none}
 .platform{color:#111;transition:color .5s;width:min(100% - 48px,1200px);min-height:125vh;display:flex;flex-direction:column;margin:0 auto;padding:110px 0 48px} /* text turns from black to white with the background, see section 6 in paint() */
 .platform h2,.platform .ask{margin:0;font-weight:600;font-size:20px;line-height:28px} /* same as the story titles */
 .platform.green{color:#fff}
-@media(min-width:1100px){.platform .ask{white-space:nowrap}} /* one line on computers */
+.platform .ask{text-wrap:pretty}
 .platform .lead{font-size:18px;line-height:26px;margin:10px 0 0}
 .platform>:not(.credits){width:calc((100% - 80px)/3*2 + 40px);margin-left:auto;margin-right:auto} /* two thirds, centred under the three columns */
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:56px}
@@ -95,7 +96,7 @@ ul,ol{list-style:none}
 [data-m=risk]{--on:#c9331f}
 .atlas :focus-visible{outline:3px solid #00a95c;outline-offset:3px}
 
-@media(max-width:600px){.photo{font-size:13px}.photo span{padding:24px 6px 5px}.grid li{padding:5px 6px;font-size:13px}.step{font-size:17px;line-height:27px}}
+@media(max-width:600px){.photo{font-size:13px}.photo span{padding:24px 6px 5px}.grid li{padding:5px 6px;font-size:13px}.step{font-size:19px;line-height:30px}}
 </style>
 </head>
 <body>
@@ -116,11 +117,11 @@ ul,ol{list-style:none}
       </div>
     </header>
     <section class="atlas" id="atlas" aria-label="Interactive maps">
-      <header><h2 id="maptitle">Civic Green Tel Aviv</h2></header>
+      <header><h2 id="maptitle">Civic Green TLV</h2></header>
       <div class="window"><div class="map" id="map"></div>
         <a id="mapopen" target="_blank" rel="noopener" href="#" title="Open in new window" aria-label="Open this map in a new window"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 4H3.5v12.5H16V12M11.5 3H17v5.500M17 3l-7.500 7.500"/></svg></a>
         <div class="nomap" id="nomap" hidden><span>The live map can’t load in this window.</span><a target="_blank" rel="noopener" href="#">Open the map</a></div></div>
-      <div class="tabs" role="group" aria-label="Choose a map"><button type="button" data-m="civic" aria-pressed="true">Civic Green Tel Aviv</button><button type="button" data-m="risk" aria-pressed="false">Trees at risk TLV</button></div>
+      <div class="tabs" role="group" aria-label="Choose a map"><button type="button" data-m="civic" aria-pressed="true">Civic Green TLV</button><button type="button" data-m="risk" aria-pressed="false">Trees at risk TLV</button></div>
     </section>
     <!-- TREE PHOTOS: listed in TREES below -->
     <ul class="grid" id="grid"></ul>
@@ -248,8 +249,8 @@ function measure(){
   const at=(c,n)=>i=>({x:(W-c*size-(c-1)*gap)/2+(i%c)*(size+gap),y:(H-n*size-(n-1)*gap)/2+Math.floor(i/c)*(size+gap)});
   from=at(3,2);to=at(cols,rows);
   cells.forEach(c=>{c.style.width=c.style.height=size+'px'});
-  // map window: 1000 wide, like the main chart on the marathon page; trees collapse into its top left corner
-  const aw=ph?W-32:Math.min(W-48,1000),ah=Math.min(H-(ph?28:48),ph?640:652),ax=(W-aw)/2,ay=(H-ah)/2;
+  // map window: 1100 wide, 16:9 (smaller on low screens, same shape); 106 = title + buttons; trees collapse into its top left corner
+  const aw=ph?W-32:Math.min(W-48,1100,(H-48-106)*16/9),ah=ph?Math.min(H-28,640):aw*9/16+106,ax=(W-aw)/2,ay=(H-ah)/2;
   const head=ph?42:46,m=ph?14:20;
   mini=()=>({x:ax+12,y:ay+head+12,size:m});
   const at$=$('atlas');at$.style.cssText+=`;left:${ax}px;top:${ay}px;width:${aw}px;height:${ah}px`;
@@ -260,9 +261,9 @@ function measure(){
   startShift=(H-(ph?40:96))-((H-$('col').offsetHeight)/2+$('head').offsetHeight);
   ask();
 }
-/* OPENING: green > title > full-screen photo > shrinks into Tree 1 while the text already scrolls.
+/* OPENING: green with title > full-screen photo > shrinks into Tree 1 while the text already scrolls.
    Each pair is [start, end] in screens scrolled; text = where the running text begins (vh) */
-const V={photoIn:[1.55,2.2],shrink:[2.4,3.3],bg:[2.22,2.38],trees:3.22,text:350};
+const V={photoIn:[1.2,1.85],shrink:[2.05,2.95],bg:[1.87,2.03],trees:2.87,text:315};
 document.documentElement.style.setProperty('--start',V.text+'vh');
 const between=(v,[a,b])=>clamp((v-a)/(b-a));
 /* TIMING. s = screens scrolled, g = progress of 6 -> 24 (0 to 1) */
@@ -290,9 +291,9 @@ const flown=i=>easeInOutCubic(clamp((c-i*.017)/.4));
 const left=i=>1-clamp((flown(i)-.86)/.13); // visibility on arrival
 function gather(i,x,y){const e=flown(i),m=mini(i);return `translate(${x+(m.x-x)*e}px,${y+(m.y-y)*e}px) scale(${1+(m.size/size-1)*e})`}
 function paint(){
-  // 1. title fades in, rises; links fade in
-  const fade=easeInOutCubic(clamp(s/.55)),rise=easeInOutCubic(clamp((s-.35)/.65)),lk=clamp((s-.7)/.3);
-  $('head').style.opacity=fade;const gone=clamp((s-1.25)/.45); // then fades out in place
+  // 1. title stands at the bottom from the start, rises with the scroll; links fade in
+  const up=clamp(s/.65),rise=up*(2-up),lk=clamp((s-.35)/.3);
+  const gone=clamp((s-.9)/.45); // then fades out in place
   $('col').style.transform=`translateY(${startShift*(1-rise)}px)`;
   $('links').style.opacity=lk;$('links').style.pointerEvents=lk>.5?'':'none';
   // 2. background colour follows the scroll
@@ -338,10 +339,10 @@ function tick(now){ // follow the scroll smoothly
 }
 function ask(){if(!running){running=true;last=performance.now();requestAnimationFrame(tick)}}
 addEventListener('scroll',ask,{passive:true});addEventListener('resize',measure);
-$('links').addEventListener('focusin',()=>{const y=innerHeight*1.05;if(scrollY<y-20) scrollTo(0,y)});
+$('links').addEventListener('focusin',()=>{const y=innerHeight*.75;if(scrollY<y-20) scrollTo(0,y)});
 /* MAPS: the same two Mapbox styles and starting points as the full-screen map pages */
 const MAPS={
-  civic:{title:'Civic Green Tel Aviv',url:'https://gardenicity.net/Civic-Green-Map/',style:'mapbox://styles/kavni/cmhkpt4uz00et01pjheur1zc1',center:[34.778726,32.07811],zoom:15.15},
+  civic:{title:'Civic Green TLV',url:'https://gardenicity.net/Civic-Green-Map/',style:'mapbox://styles/kavni/cmhkpt4uz00et01pjheur1zc1',center:[34.778726,32.07811],zoom:15.15},
   risk:{title:'Trees at risk TLV',url:'https://gardenicity.net/Trees_At_Risk/',style:'mapbox://styles/kavni/cmd3iy6e600em01s9duln4zpp',center:[34.7818,32.0853],zoom:15}
 };
 let current='civic',asked=false,moved=false;
