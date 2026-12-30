@@ -1,11 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gardenicity</title>
-<meta name="claude:search" content="Opening of the Gardenicity landing page about Patrick Geddes' plan for Tel Aviv. On scroll, a white title and three story links appear on a green screen, a street photo of a date palm fades in and shrinks into the first of six squares, and the squares grow to a grid of 24 photos of trees and building sites in Tel Aviv while text runs over them. At the end the photos gather in a corner and an interactive map window opens, with a switch between a Civic Green map and a Trees at risk map, followed by three columns that link to the stories, then a green section about the Civic Green Platform.">
-<meta name="description" content="Gardenicity marks 100 years of Patrick Geddes’ master plan for Tel Aviv.">
+<title>גרדניסיטי</title>
+<meta name="description" content="גרדניסיטי מציינת 100 שנה לתוכנית האב של פטריק גדס לתל אביב.">
 <meta name="theme-color" content="#00a95c">
 <style>
 @font-face{font-family:"Liebling Pro";font-weight:400;font-display:swap;src:url("assets/fonts/LieblingProRegular.woff2") format("woff2")}
@@ -53,15 +52,16 @@ ul,ol{list-style:none}
 .atlas h2{margin:0;font-weight:600;font-size:20px;line-height:28px}
 .nomap a{color:#111;text-underline-offset:.25em}
 /* open-in-new-window icon sits on the map, zoom buttons below it */
-#mapopen{position:absolute;z-index:3;top:10px;right:10px;width:40px;height:40px;display:grid;place-items:center;background:#fff;color:#111;border-radius:4px;box-shadow:0 0 0 2px rgba(0,0,0,.1)}
+#mapopen{position:absolute;z-index:3;top:10px;left:10px;width:40px;height:40px;display:grid;place-items:center;background:#fff;color:#111;border-radius:4px;box-shadow:0 0 0 2px rgba(0,0,0,.1)}
 #mapopen:hover{background:#111;color:#fff}
-.window .mapboxgl-ctrl-top-right{top:50px}
-.window .mapboxgl-ctrl-top-right button{width:40px;height:40px}
+.window .mapboxgl-ctrl-top-left{top:50px}
+.window .mapboxgl-ctrl-top-left button{width:40px;height:40px}
 .window{position:relative;flex:1;min-height:0;background:#dce4df;overflow:hidden}
-.window .map{position:absolute;inset:0;width:100%;height:100%}
+.window .map{direction:ltr;position:absolute;inset:0;width:100%;height:100%}
 .nomap{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;font-size:20px;line-height:1.45}
 .nomap a{margin:12px auto 0;text-align:center}
 .nomap[hidden]{display:none}
+.window .mapboxgl-touch-pan-blocker{direction:rtl}
 .window .mapboxgl-scroll-zoom-blocker{display:none} /* no dark message when scrolling over the map */
 .stories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto;gap:0 40px;width:min(100% - 48px,1200px);margin:0 auto;padding:0}
 .stories{position:relative;z-index:1;margin-top:calc(110px - var(--under,0px))} /* 110px from the map block to the titles, same as from the images to Civic Green Platform */
@@ -105,76 +105,76 @@ ul,ol{list-style:none}
     <header class="hero" id="hero">
       <div id="col">
         <div id="head">
-          <h1>Gardenicity</h1>
-          <p>Gardenicity marks 100 years of Patrick Geddes’ master plan for Tel Aviv.</p>
+          <h1>גרדניסיטי</h1>
+          <p>גרדניסיטי מציינת 100 שנה לתוכנית האב של פטריק גדס לתל אביב.</p>
         </div>
         <ol id="links">
-          <li><a href="https://gardenicity.net/Gardenicity-WDGS-Scrolly/">What Did Geddes See?</a></li>
-          <li><a href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly/">Civic Green</a></li>
-          <li><a href="https://gardenicity.net/Gardenicity-Growth-Scrolly/">TAMA Green Growth</a></li>
-          <li>HE / <span lang="he">עב</span></li> <!-- PLACEHOLDER: link to the Hebrew version when it is ready -->
+          <li><a href="https://gardenicity.net/Gardenicity-WDGS-Scrolly-HE/">מה ראה גדס?</a></li>
+          <li><a href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly-HE/">ירוק אזרחי</a></li>
+          <li><a href="https://gardenicity.net/Gardenicity-Growth-Scrolly-HE/">צמיחה: ירוק תמ״א</a></li>
+          <li><a href="https://gardenicity.net/" lang="en" hreflang="en">EN / אנ</a></li>
         </ol>
       </div>
     </header>
-    <section class="atlas" id="atlas" aria-label="Interactive maps">
-      <header><h2 id="maptitle">Civic Green TLV</h2></header>
+    <section class="atlas" id="atlas" aria-label="מפות אינטראקטיביות">
+      <header><h2 id="maptitle">ירוק אזרחי בת״א</h2></header>
       <div class="window"><div class="map" id="map"></div>
-        <a id="mapopen" target="_blank" rel="noopener" href="#" title="Open in new window" aria-label="Open this map in a new window"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 4H3.5v12.5H16V12M11.5 3H17v5.500M17 3l-7.500 7.500"/></svg></a>
-        <div class="nomap" id="nomap" hidden><span>The live map can’t load in this window.</span><a target="_blank" rel="noopener" href="#">Open the map</a></div></div>
-      <div class="tabs" role="group" aria-label="Choose a map"><button type="button" data-m="civic" aria-pressed="true">Civic Green TLV</button><button type="button" data-m="risk" aria-pressed="false">Trees at risk TLV</button></div>
+        <a id="mapopen" target="_blank" rel="noopener" href="#" title="פתיחה בחלון חדש" aria-label="פתיחת המפה בחלון חדש"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 4H3.5v12.5H16V12M11.5 3H17v5.500M17 3l-7.500 7.500"/></svg></a>
+        <div class="nomap" id="nomap" hidden><span>לא ניתן לטעון את המפה בחלון זה.</span><a target="_blank" rel="noopener" href="#">לפתיחת המפה</a></div></div>
+      <div class="tabs" role="group" aria-label="בחירת מפה"><button type="button" data-m="civic" aria-pressed="true">ירוק אזרחי בת״א</button><button type="button" data-m="risk" aria-pressed="false">עצים בסיכון בת״א</button></div>
     </section>
     <!-- TREE PHOTOS: listed in TREES below -->
     <ul class="grid" id="grid"></ul>
-    <div class="photo" id="photo"><img src="assets/hero-modigliani.webp" alt="Date palm and street trees on Amedeo Modigliani Street, Tel Aviv"><span id="plabel"></span></div>
+    <div class="photo" id="photo"><img src="assets/hero-modigliani.webp" alt="דקל תמר ועצי רחוב ברחוב אמדאו מודיליאני, תל אביב"><span id="plabel"></span></div>
   </div>
   <div class="track" id="track"></div>
 </main>
 
 <!-- 5. THE THREE STORIES -->
-<section class="stories" aria-label="Stories">
+<section class="stories" aria-label="סיפורים">
   <article>
-    <h2><a href="https://gardenicity.net/Gardenicity-WDGS-Scrolly/">What Did Geddes See?</a></h2>
-    <p>Jaffa’s orange grove culture, mission-driven agricultural farms, Hachsharat HaYishuv’s enabling approach to land development, emerging infrastructure, and post-1918 influenza-era urban planning shaped Geddes’ seminal approach to the interdependence of natural and built systems.</p>
-    <a class="pic" href="https://gardenicity.net/Gardenicity-WDGS-Scrolly/" tabindex="-1" aria-hidden="true"><img src="assets/stories/geddes.webp" width="900" height="900" loading="lazy" alt="Aerial photograph from 1917: fields, dunes and the coast where Tel Aviv would grow"></a>
+    <h2><a href="https://gardenicity.net/Gardenicity-WDGS-Scrolly-HE/">מה ראה גדס?</a></h2>
+    <p>תרבות הפרדסים של יפו, חוות חקלאיות מיסיונריות, גישתה המאפשרת של הכשרת היישוב לפיתוח הקרקע, תשתיות מתהוות ותמורות בתכנון העירוני בעקבות מגפת השפעת של 1918, כל אלה עיצבו את גישתו פורצת הדרך של גדס לתלות ההדדית בין מערכות טבעיות ובנויות.</p>
+    <a class="pic" href="https://gardenicity.net/Gardenicity-WDGS-Scrolly-HE/" tabindex="-1" aria-hidden="true"><img src="assets/stories/geddes.webp" width="900" height="900" loading="lazy" alt="תצלום אוויר משנת 1917: שדות, חולות וקו החוף שבו תצמח תל אביב"></a>
   </article>
   <article>
-    <h2><a href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly/">Civic Green</a></h2>
-    <p>Geddes interrelated the leaf, the lot, the garden, the building, the street, the boulevard, and the park.<br>This multilayered plan shaped Tel Aviv’s growth and its Civic Green culture, where shared public and private green spaces seeded everyday leafy urban life.</p>
-    <a class="pic" href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly/" tabindex="-1" aria-hidden="true"><img src="assets/stories/civic-green.webp" width="900" height="900" loading="lazy" alt="Large trees closing over Gordon Street, Tel Aviv"></a>
+    <h2><a href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly-HE/">ירוק אזרחי</a></h2>
+    <p>גדס קשר בין העלה, המגרש, הגינה, הבניין, הרחוב, השדרה והפארק.<br>תוכנית רב־מערכתית זו עיצבה את צמיחתה של תל אביב ואת תרבות הירוק האזרחי שלה, שבה מארג של שטחים ירוקים ציבוריים, פרטיים ומשותפים הצמיח חיי יומיום עירוניים עלעליים.</p>
+    <a class="pic" href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly-HE/" tabindex="-1" aria-hidden="true"><img src="assets/stories/civic-green.webp" width="900" height="900" loading="lazy" alt="עצים גדולים היוצרים חופה מעל רחוב גורדון, תל אביב"></a>
   </article>
   <article>
-    <h2><a href="https://gardenicity.net/Gardenicity-Growth-Scrolly/">TAMA Green Growth</a></h2>
-    <p>TAMA 38/2 urban renewal is uprooting Tel Aviv’s Civic Green, tree by tree, exposing risks to its ecological resilience and sustainable future.<br>Expanding building footprints, underground parking, and the loss of treed yards are eroding the living canopy, streetscape, and everyday leafy life.</p>
-    <a class="pic" href="https://gardenicity.net/Gardenicity-Growth-Scrolly/" tabindex="-1" aria-hidden="true"><img src="assets/stories/growth.webp" width="900" height="900" loading="lazy" alt="Crane truck working in front of new white apartment buildings"></a>
+    <h2><a href="https://gardenicity.net/Gardenicity-Growth-Scrolly-HE/">צמיחה: ירוק תמ״א</a></h2>
+    <p>ההתחדשות העירונית במסגרת תמ״א 38/2 עוקרת את הירוק האזרחי של תל אביב, עץ אחר עץ, וחושפת את הסיכונים לחוסנה האקולוגי ולעתידה כעיר בת־קיימא.<br>התרחבות תכסית הבניינים, הקמת חניונים תת־קרקעיים ואובדן החצרות הנטועות שוחקים את חופת העצים החיה, את נוף הרחוב ואת חיי היומיום העלעליים.</p>
+    <a class="pic" href="https://gardenicity.net/Gardenicity-Growth-Scrolly-HE/" tabindex="-1" aria-hidden="true"><img src="assets/stories/growth.webp" width="900" height="900" loading="lazy" alt="משאית מנוף עובדת מול בנייני מגורים לבנים חדשים"></a>
   </article>
 </section>
 
 <!-- 6. CIVIC GREEN PLATFORM: background changes from pale to green with the scroll -->
 <section class="platform" id="platform">
-  <h2>Civic Green Platform</h2>
-  <p class="ask">How can new forms of public-private <span style="white-space:nowrap">give-and-take</span> create the next generation of Civic Green?</p>
-  <p class="lead">The Civic Green Platform takes Geddes’ legacy as both a starting point and a challenge: to identify, envision, and project new public-private opportunities and investments that catalyze participatory, green, regenerative urban transformation.</p>
+  <h2>פלטפורמת הירוק האזרחי</h2>
+  <p class="ask">כיצד יכולות צורות חדשות של תן וקח ציבורי־פרטי להצמיח את הדור הבא של הירוק האזרחי?</p>
+  <p class="lead">פלטפורמת הירוק האזרחי רואה במורשת גדס נקודת מוצא ואתגר כאחד: לזהות, לדמיין ולהתוות הזדמנויות להשקעות ציבוריות־פרטיות חדשות, שיניעו התחדשות עירונית משתפת, ירוקה ומחדשת.</p>
   <div class="cols">
     <div>
-      <h3>Civic Green Knowledge</h3>
-      <p>Civic Green sits between disciplines and owners; no single body holds its knowledge. Gardenicity is building a dedicated, open body of Civic Green knowledge:</p>
-      <p><b>Approach:</b> A shared Civic Green framework and terminology connecting land use, ecology, programming, design, stakeholders, communities, and timeframes.</p>
-      <p><b>Research and mapping:</b> Mapping challenges and opportunities across public and private green spaces to support data-informed discovery.</p>
-      <p><b>Methods and indicators:</b> Tools to assess Civic Green scenarios and measure their potential impact as catalysts for change.</p>
-      <p><b>Demonstration projects:</b> Tested, short-term temporary projects, documented as replicable models.</p>
-      <p><b>Community of practice:</b> Events, training, and a cross-sector network.</p>
+      <h3>ידע ירוק אזרחי</h3>
+      <p>הירוק האזרחי מתקיים בתפר שבין דיסציפלינות ובעלויות. אין גוף אחד המרכז את הידע עליו. גרדניסיטי בונה גוף ידע ייעודי ופתוח על הירוק האזרחי:</p>
+      <p><b>גישה:</b> מסגרת מושגית ושפה משותפת לירוק האזרחי, המחברות בין שימושי קרקע, אקולוגיה, פרוגרמה, עיצוב, בעלי עניין, קהילות וממד הזמן.</p>
+      <p><b>מחקר ומיפוי:</b> מיפוי אתגרים והזדמנויות במרחבים ירוקים ציבוריים ופרטיים, כבסיס לגילוי מבוסס נתונים.</p>
+      <p><b>שיטות ומדדים:</b> פיתוח כלים להערכת תרחישים של ירוק אזרחי ולמדידת הפוטנציאל שלהם לחולל שינוי.</p>
+      <p><b>פרויקטים להדגמה:</b> פרויקטים זמניים וקצרי טווח, הנבחנים בשטח ומתועדים כמודלים לשכפול.</p>
+      <p><b>קהילת ידע:</b> אירועים, הכשרות ורשת בין־מגזרית לשיתוף ולפיתוח ידע.</p>
     </div>
     <div>
-      <h3>Designing Civic Green</h3>
-      <p>The platform combines design thinking, real-world data, and local knowledge. Each round brings together public and private stakeholders and communities to explore a shared Civic Green challenge through a participatory process.</p>
-      <p>Through mapping, ideation, and prototyping, participants develop minimum viable opportunities for public-private give-and-take: ideas that advance green, regenerative, and civic values and can be explored with potential partners.</p>
-      <p>Selected ideas may develop into generative demonstration projects, building practical experience and partnerships that inform Civic Green policy and practice and inspire action in other cities.</p>
-      <p>The platform can combine open calls with multi-month design-thinking programs, capacity building, collaborative sessions, and events, connecting public, private, academic, civic, and environmental partners to advance ideas toward implementation.</p>
+      <h3>מעצבים ירוק אזרחי</h3>
+      <p>הפלטפורמה משלבת חשיבה עיצובית, נתונים מהשטח וידע מקומי. כל סבב מפגיש בעלי עניין וקהילות מהמגזר הציבורי והפרטי, לבחינת אתגר משותף של ירוק אזרחי בתהליך עיצוב משתף.</p>
+      <p>באמצעות מיפוי, העלאת רעיונות ופיתוח אבות טיפוס, המשתתפים מגבשים הצעות ראשוניות בנות־יישום לתן וקח ציבורי־פרטי, המקדמות ערכים ירוקים, מחדשים ואזרחיים, וניתנות לבחינה עם שותפים פוטנציאליים.</p>
+      <p>רעיונות נבחרים עשויים להתפתח לפרויקטים מחוללים להדגמה, המצמיחים ניסיון מעשי ושותפויות, תורמים לעיצוב המדיניות והפרקטיקה של הירוק האזרחי ומעוררים השראה לפעולה בערים אחרות.</p>
+      <p>הפלטפורמה יכולה לשלב קולות קוראים, תוכניות רב־חודשיות של חשיבה עיצובית, פיתוח יכולות, מפגשים שיתופיים ואירועים. היא מחברת בין שותפים מהמגזר הציבורי והפרטי, מהאקדמיה, מהחברה האזרחית ומארגוני הסביבה, כדי לקדם רעיונות משלב הגיבוש לקראת יישום.</p>
     </div>
   </div>
   <footer class="credits">
-    <p>Credits: <a href="https://www.megama.net/project/geddes-tlv/">Megama</a> / Rebecca Sternberg, Keren Avni</p>
-    <p><a href="mailto:info@megama.net,rebecca.sternberg@gmail.com">Contact</a></p>
+    <p>קרדיטים: <a href="https://www.megama.net/project/geddes-tlv/">Megama</a> / רבקה שטרנברג, קרן אבני</p>
+    <p><a href="mailto:info@megama.net,rebecca.sternberg@gmail.com">יצירת קשר</a></p>
   </footer>
 </section>
 
@@ -182,15 +182,14 @@ ul,ol{list-style:none}
 <script>
 /* One line per sentence, one [ ] per paragraph */
 const TEXT=[
- ['Gardenicity marks 100 years of Patrick Geddes’ master plan for Tel Aviv.',
-  'Patrick Geddes visited Palestine in 1919, 1920, and 1925, when he was commissioned to design Tel Aviv’s first General Town Planning Scheme.',
-  'He envisioned a resilient, adaptive, green spatial plan integrating gardens, civic institutions, and public-private infrastructure, laying the foundations for a modern Garden City in the sand.'],
- ['Inspired by biological systems, Geddes’ town planning scheme fostered generative, serendipitous public-private investment, shaping everyday leafy life in Tel Aviv for over a century.',
-  'Approximately 60% of the city’s green spaces are in the public realm, while 40% are located in private lots.',
-  '‘Civic Green’ is the most enduring legacy of Geddes’ Tel Aviv: a living, multilayered, non-deterministic green framework woven into the city’s spatial, ecological, and social fabric.'],
- ['Today, with half a million residents and 260,000 daily visitors, this legacy is under growing pressure.',
-  'Scaled-up development, infrastructure expansion, climate change, demographic shifts, social and economic disparities, and ongoing regional conflict are reshaping city life.',
-  'These pressures expose new vulnerabilities in the city’s reciprocal green infrastructure and challenge its verdant foundations.']
+ ['פטריק גדס ביקר בפלשתינה בשנים 1919, 1920 ו־1925, ובביקורו האחרון הוזמן לתכנן את תוכנית המתאר הראשונה של תל אביב.',
+  'הוא הגה תוכנית מרחבית ירוקה, עמידה ואדפטיבית, המשלבת גינות, מוסדות אזרחיים ותשתיות ציבוריות ופרטיות, והניחה את היסודות לעיר גנים מודרנית בחולות.'],
+ ['בהשראת מערכות ביולוגיות ועקרון הסרנדיפיטי, טיפחה תוכנית גדס השקעה ציבורית־פרטית מחוללת, המעצבת את חיי היומיום העלעליים של תל אביב כבר למעלה ממאה שנה.',
+  'כ־60% מהשטחים הירוקים בעיר מצויים במרחב הציבורי, וכ־40% במגרשים פרטיים.',
+  'ה״ירוק האזרחי״ הוא המורשת המכוננת של תל אביב של גדס: מסגרת ירוקה חיה, רב־שכבתית ולא דטרמיניסטית, השזורה במרקם המרחבי, האקולוגי והחברתי של העיר.'],
+ ['כיום, עם כחצי מיליון תושבים ומאות אלפי יוממים ומבקרים מדי יום, נתונה מורשת זו ללחצי פיתוח גוברים.',
+  'פיתוח נדל״ני בקנה מידה גדול, הרחבת תשתיות, שינויי אקלים, תמורות דמוגרפיות, פערים חברתיים וכלכליים וסכסוך אזורי מתמשך משנים את פני החיים בעיר.',
+  'תמורות אלו חושפות נקודות תורפה חדשות במארג התשתיות הירוקות, הציבוריות והפרטיות, ומאתגרות את יסודותיה הירוקים של העיר.']
 ];
 const $=id=>document.getElementById(id),clamp=v=>Math.min(1,Math.max(0,v));
 const easeInOutCubic=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
@@ -208,30 +207,30 @@ const growAt=document.querySelectorAll('.step')[TEXT[0].length]; // squares grow
 /* TREES: photo number, description for screen readers, and optional text on the square ('' = none).
    Photos are assets/trees/01.webp to 24.webp */
 const TREES=[
-  ['Date palm and street trees',''],
-  ['Excavator on the rubble of a demolished building',''],
-  ['Footpath under an arch of trees',''],
-  ['Row of street trees behind parked cars',''],
-  ['Trees leaning over a quiet street',''],
-  ['Rubble behind a construction fence',''],
-  ['Ficus with aerial roots beside a street',''],
-  ['Pale tree trunks in a small garden',''],
-  ['Trees in front of a fenced-off building',''],
-  ['Tall tree in front of an apartment building',''],
-  ['Rubble of a demolished building beside a street',''],
-  ['Street lined with trees and hedges',''],
-  ['Large branching tree against an apartment building',''],
-  ['Cleared building plot',''],
-  ['Man walking between construction fences',''],
-  ['Concrete apartment buildings under construction',''],
-  ['Dense planted garden with a wooden fence',''],
-  ['Cyclist under a canopy of street trees',''],
-  ['Woman walking on a tree-shaded pavement',''],
-  ['Trees and a conifer in front of white buildings',''],
-  ['Ficus with many trunks seen from below',''],
-  ['Road under a bright green canopy',''],
-  ['Bare tree in front of a building under construction',''],
-  ['Tree-lined street with parked cars','']
+  ['דקל תמר ועצי רחוב',''],
+  ['מחפר על הריסות של בניין',''],
+  ['שביל הליכה מתחת לקשת עצים',''],
+  ['שורת עצי רחוב מאחורי מכוניות חונות',''],
+  ['עצים נוטים מעל רחוב שקט',''],
+  ['הריסות מאחורי גדר בנייה',''],
+  ['פיקוס עם שורשי אוויר לצד רחוב',''],
+  ['גזעי עצים בהירים בגינה קטנה',''],
+  ['עצים מול בניין מגודר',''],
+  ['עץ גבוה מול בניין מגורים',''],
+  ['הריסות בניין לצד רחוב',''],
+  ['רחוב עם עצים וגדרות חיות',''],
+  ['עץ גדול ומסועף מול בניין מגורים',''],
+  ['מגרש בנייה מפונה',''],
+  ['אדם הולך בין גדרות בנייה',''],
+  ['בנייני מגורים מבטון בבנייה',''],
+  ['גינה צפופה עם גדר עץ',''],
+  ['רוכב אופניים מתחת לחופת עצי רחוב',''],
+  ['אישה הולכת על מדרכה מוצלת בעצים',''],
+  ['עצים ועץ מחט מול בניינים לבנים',''],
+  ['פיקוס רב־גזעי במבט מלמטה',''],
+  ['כביש מתחת לחופה ירוקה בהירה',''],
+  ['עץ חשוף מול בניין בבנייה',''],
+  ['רחוב עם עצים ומכוניות חונות','']
 ];
 const cells=TREES.map(([alt,text],i)=>{
   const li=document.createElement('li');li.textContent=text;li.setAttribute('role','img');li.setAttribute('aria-label',alt);
@@ -246,13 +245,13 @@ function measure(){
   // the 24 grid decides the one square size used for both 6 and 24
   const cols=ph?4:W<1000?6:8,rows=24/cols;
   size=Math.min(180,(W-(ph?32:48)-gap*(cols-1))/cols,(H-(ph?60:70)-gap*(rows-1))/rows);
-  const at=(c,n)=>i=>({x:(W-c*size-(c-1)*gap)/2+(i%c)*(size+gap),y:(H-n*size-(n-1)*gap)/2+Math.floor(i/c)*(size+gap)});
+  const at=(c,n)=>i=>({x:(W-c*size-(c-1)*gap)/2+(c-1-i%c)*(size+gap),y:(H-n*size-(n-1)*gap)/2+Math.floor(i/c)*(size+gap)});
   from=at(3,2);to=at(cols,rows);
   cells.forEach(c=>{c.style.width=c.style.height=size+'px'});
-  // map window: 1100 wide, 16:9 (smaller on low screens, same shape); 106 = title + buttons; trees collapse into its top left corner
+  // map window: 1100 wide, 16:9 (smaller on low screens, same shape); 106 = title + buttons; trees collapse into its top right corner
   const aw=ph?W-32:Math.min(W-48,1100,(H-48-106)*16/9),ah=ph?Math.min(H-28,640):aw*9/16+106,ax=(W-aw)/2,ay=(H-ah)/2;
   const head=ph?42:46,m=ph?14:20;
-  mini=()=>({x:ax+12,y:ay+head+12,size:m});
+  mini=()=>({x:ax+aw-12-m,y:ay+head+12,size:m});
   const at$=$('atlas');at$.style.cssText+=`;left:${ax}px;top:${ay}px;width:${aw}px;height:${ah}px`;
   at$.style.setProperty('--head',head+'px');
   if(map) map.resize();
@@ -342,8 +341,8 @@ addEventListener('scroll',ask,{passive:true});addEventListener('resize',measure)
 $('links').addEventListener('focusin',()=>{const y=innerHeight*.75;if(scrollY<y-20) scrollTo(0,y)});
 /* MAPS: the same two Mapbox styles and starting points as the full-screen map pages */
 const MAPS={
-  civic:{title:'Civic Green TLV',url:'https://gardenicity.net/Civic-Green-Map/',style:'mapbox://styles/kavni/cmhkpt4uz00et01pjheur1zc1',center:[34.778726,32.07811],zoom:15.15},
-  risk:{title:'Trees at risk TLV',url:'https://gardenicity.net/Trees_At_Risk/',style:'mapbox://styles/kavni/cmd3iy6e600em01s9duln4zpp',center:[34.7818,32.0853],zoom:15}
+  civic:{title:'ירוק אזרחי בת״א',url:'https://gardenicity.net/Civic-Green-Map/',style:'mapbox://styles/kavni/cmhkpt4uz00et01pjheur1zc1',center:[34.778726,32.07811],zoom:15.15},
+  risk:{title:'עצים בסיכון בת״א',url:'https://gardenicity.net/Trees_At_Risk/',style:'mapbox://styles/kavni/cmd3iy6e600em01s9duln4zpp',center:[34.7818,32.0853],zoom:15}
 };
 let current='civic',asked=false,moved=false;
 function noMap(){$('nomap').hidden=false}
@@ -354,8 +353,8 @@ function startMap(){ // loads once, shortly before the map is needed
   js.onload=()=>{
     if(!mapboxgl.supported()) return noMap();
     mapboxgl.accessToken='pk.eyJ1Ijoia2F2bmkiLCJhIjoiY2s5YjBqNGY1MGV4aTNobnk0amJncWZweCJ9.gZK_r9CYmb6ZN_mZVmgjNg';const {style,center,zoom}=MAPS[current];
-    try{map=new mapboxgl.Map({container:'map',style,center,zoom,minZoom:10,maxZoom:20,cooperativeGestures:true})}catch(e){return noMap()}
-    map.addControl(new mapboxgl.NavigationControl({visualizePitch:true}),'top-right');
+    try{map=new mapboxgl.Map({container:'map',style,center,zoom,minZoom:10,maxZoom:20,cooperativeGestures:true,locale:{'TouchPanBlocker.Message':'להזזת המפה השתמשו בשתי אצבעות','NavigationControl.ZoomIn':'התקרבות','NavigationControl.ZoomOut':'התרחקות','NavigationControl.ResetBearing':'איפוס לצפון'}})}catch(e){return noMap()}
+    map.addControl(new mapboxgl.NavigationControl({visualizePitch:true}),'top-left');
     let ok=false;map.on('style.load',()=>{ok=true;$('nomap').hidden=true});map.on('error',()=>{if(!ok) noMap()});
     map.on('movestart',e=>{if(e.originalEvent) moved=true});
   };
