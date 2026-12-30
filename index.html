@@ -1,22 +1,373 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gardenicity</title>
-  <style>
-    body { font-family: Georgia, serif; max-width: 640px; margin: 15vh auto; padding: 0 1.5rem; color: #1f3d2b; line-height: 1.6; }
-    h1 { font-size: 2.5rem; margin-bottom: .25rem; }
-    a { color: #2e7d4f; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gardenicity</title>
+<meta name="claude:search" content="Opening of the Gardenicity landing page about Patrick Geddes' plan for Tel Aviv. On scroll, a white title and three story links appear on a green screen, a street photo of a date palm fades in and shrinks into the first of six squares, and the squares grow to a grid of 24 photos of trees and building sites in Tel Aviv while text runs over them. At the end the photos gather in a corner and an interactive map window opens, with a switch between a Civic Green map and a Trees at risk map, followed by three columns that link to the stories, then a green section about the Civic Green Platform.">
+<meta name="description" content="Gardenicity marks 100 years of Patrick Geddes’ master plan for Tel Aviv.">
+<meta name="theme-color" content="#00a95c">
+<style>
+@font-face{font-family:"Liebling Pro";font-weight:400;font-display:swap;src:url("assets/fonts/LieblingProRegular.woff2") format("woff2")}
+@font-face{font-family:"Liebling Pro";font-weight:700;font-display:swap;src:url("assets/fonts/LieblingProBold.woff2") format("woff2")}
+*{box-sizing:border-box}
+html{background:#eaeeec}
+html,body{margin:0;color:#111;font-family:"Liebling Pro",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+h1,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+
+.story{position:relative}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center;background:#00a95c}
+
+/* 1. GREEN OPENING: same type sizes as the story pages (title 100/100, links 24/30) */
+.hero{position:absolute;inset:0;z-index:2;color:#fff;display:grid;place-items:center;padding:0 24px;text-align:center}
+.hero h1{font-weight:400;font-size:min(100px,15.5vw);line-height:1}
+.hero p{font-size:24px;line-height:30px;margin:24px auto 0;max-width:22em;text-wrap:balance}
+.hero ol{margin-top:48px;display:grid;gap:10px;font-size:24px;line-height:30px}
+.hero a{color:#fff;text-decoration:none}
+.hero a:hover,.hero a:focus-visible{text-decoration:underline;text-underline-offset:.28em;text-decoration-thickness:2px}
+.hero a:focus-visible{outline:2px solid #fff;outline-offset:6px}
+
+/* 2. TREE SQUARES: 6, then 24. Positions are set in layout() below */
+.grid{position:absolute;inset:0}
+.grid li{position:absolute;left:0;top:0;background:#b9c8bf center/cover;color:#fff;display:flex;align-items:flex-end;padding:8px 10px;font-size:15px;line-height:1.2;overflow:hidden;will-change:transform,opacity;transform-origin:0 0}
+
+/* HERO PHOTO: full screen, then shrinks into Tree 1 and stays with it */
+.photo{position:absolute;z-index:1;left:0;top:0;overflow:hidden;color:#fff;font-size:15px;line-height:1.2}
+.photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:25% 45%;transform-origin:20% 26%}
+.grid .named{text-shadow:0 1px 6px #000}
+.photo span[hidden]{display:none}
+.photo span{position:absolute;inset:auto 0 0;padding:34px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+
+/* 3. TEXT RUNNING OVER THE SQUARES */
+.track{position:relative;z-index:1;pointer-events:none;margin-top:-100vh;margin-top:-100svh;padding-top:var(--start,315vh)}
+.step{width:min(578px,100vw - 56px);margin:0 auto 105vh;font-size:22px;line-height:34px}
+.step span{background:rgba(234,238,236,.95);padding:4px 8px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.step.grow{margin-bottom:235vh} /* room for the squares to move */
+.collect{height:165vh} /* scroll room: trees gather in the corner, map opens, short hold */
+
+/* 4. MAP WINDOW */
+.grid,.photo{pointer-events:none}
+.atlas{position:absolute;display:flex;flex-direction:column;visibility:hidden;opacity:0}
+.atlas header{display:flex;align-items:center;gap:16px;height:var(--head)}
+.atlas h2{margin:0;font-weight:600;font-size:20px;line-height:28px}
+.nomap a{color:#111;text-underline-offset:.25em}
+/* open-in-new-window icon sits on the map, zoom buttons below it */
+#mapopen{position:absolute;z-index:3;top:10px;right:10px;width:40px;height:40px;display:grid;place-items:center;background:#fff;color:#111;border-radius:4px;box-shadow:0 0 0 2px rgba(0,0,0,.1)}
+#mapopen:hover{background:#111;color:#fff}
+.window .mapboxgl-ctrl-top-right{top:50px}
+.window .mapboxgl-ctrl-top-right button{width:40px;height:40px}
+.window{position:relative;flex:1;min-height:0;background:#dce4df;overflow:hidden}
+.window .map{position:absolute;inset:0;width:100%;height:100%}
+.nomap{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;font-size:20px;line-height:1.45}
+.nomap a{margin:12px auto 0;text-align:center}
+.nomap[hidden]{display:none}
+.window .mapboxgl-scroll-zoom-blocker{display:none} /* no dark message when scrolling over the map */
+.stories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto;gap:0 40px;width:min(100% - 48px,1200px);margin:0 auto;padding:0}
+.stories{position:relative;z-index:1;margin-top:calc(110px - var(--under,0px))} /* 110px from the map block to the titles, same as from the images to Civic Green Platform */
+.stories article{display:grid;grid-template-rows:subgrid;grid-row:span 3} /* keeps the three images level */
+.stories h2{margin:0 0 10px;font-weight:600;font-size:20px;line-height:28px}
+.stories a{color:#111;text-decoration:none;transition:color .2s}
+.stories a:focus-visible,.stories article:has(a:hover) h2 a{color:#00a86b}
+.stories a:focus-visible{outline:3px solid #00a95c;outline-offset:4px}
+.stories p{font-weight:400;font-size:18px;line-height:26px;margin:0 0 26px;text-wrap:pretty}
+.stories img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+@media(max-width:900px){.stories{display:block;width:min(100% - 32px,560px);margin-top:calc(80px - var(--under,0px));padding:0}.stories article{display:block}.stories article+article{margin-top:64px}}
+.platform{color:#111;transition:color .5s;width:min(100% - 48px,1200px);min-height:125vh;display:flex;flex-direction:column;margin:0 auto;padding:110px 0 48px} /* text turns from black to white with the background, see section 6 in paint() */
+.platform h2,.platform .ask{margin:0;font-weight:600;font-size:20px;line-height:28px} /* same as the story titles */
+.platform.green{color:#fff}
+.platform .ask{text-wrap:pretty}
+.platform .lead{font-size:18px;line-height:26px;margin:10px 0 0}
+.platform>:not(.credits){width:calc((100% - 80px)/3*2 + 40px);margin-left:auto;margin-right:auto} /* two thirds, centred under the three columns */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:56px}
+.cols h3{margin:0 0 10px;font-weight:600;font-size:20px;line-height:28px}
+.cols p{font-weight:400;font-size:18px;line-height:26px;margin:0 0 16px;text-wrap:pretty}
+.cols b{font-weight:700}
+.credits{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 40px;margin-top:auto;padding-top:80px;font-weight:400;font-size:18px;line-height:26px}
+.credits a{color:inherit;text-underline-offset:.2em}
+.credits a:hover{text-decoration-thickness:2px}
+.credits a:focus-visible{outline:2px solid;outline-offset:4px}
+@media(max-width:900px){.platform{width:calc(100% - 32px);padding:80px 0 48px}.platform>:not(.credits){width:100%}.cols{display:block;margin-top:56px}.cols div+div{margin-top:52px}.credits{padding-top:64px}}
+.tabs{display:flex;justify-content:center;gap:10px;padding:14px 0 6px}
+.tabs button{font:700 16px/1 "Liebling Pro",sans-serif;padding:12px 15px;border:0;border-radius:4px;background:#fff;color:#111;box-shadow:0 2px 4px rgba(0,0,0,.3);cursor:pointer;transition:background-color .2s} /* as the Exit Map button */
+.tabs button:hover{color:var(--on)}
+.tabs button[aria-pressed=true]{background:var(--on);color:#fff}
+[data-m=civic]{--on:#00a86b}
+[data-m=risk]{--on:#c9331f}
+.atlas :focus-visible{outline:3px solid #00a95c;outline-offset:3px}
+
+@media(max-width:600px){.photo{font-size:13px}.photo span{padding:24px 6px 5px}.grid li{padding:5px 6px;font-size:13px}.step{font-size:20px;line-height:31px}}
+</style>
 </head>
 <body>
-  <h1>Gardenicity</h1>
-  <p>A do tank for urban green and resilience.</p>
-  <ul>
-    <li><a href="/Gardenicity-WDGS-Scrolly/">1. What Did Geddes See</a></li>
-    <li><a href="/Gardenicity-CivicGreen-Scrolly/">2. Civic Green</a></li>
-    <li><a href="/Gardenicity-Growth-Scrolly/">3. Growth (TAMA Green)</a></li>
-  </ul>
+<main class="story">
+  <div class="pin">
+    <header class="hero" id="hero">
+      <div id="col">
+        <div id="head">
+          <h1>Gardenicity</h1>
+          <p>Gardenicity marks 100 years of Patrick Geddes’ master plan for Tel Aviv.</p>
+        </div>
+        <ol id="links">
+          <li><a href="https://gardenicity.net/Gardenicity-WDGS-Scrolly/">What Did Geddes See?</a></li>
+          <li><a href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly/">Civic Green</a></li>
+          <li><a href="https://gardenicity.net/Gardenicity-Growth-Scrolly/">TAMA Green Growth</a></li>
+          <li>HE / <span lang="he">עב</span></li> <!-- PLACEHOLDER: link to the Hebrew version when it is ready -->
+        </ol>
+      </div>
+    </header>
+    <section class="atlas" id="atlas" aria-label="Interactive maps">
+      <header><h2 id="maptitle">Civic Green TLV</h2></header>
+      <div class="window"><div class="map" id="map"></div>
+        <a id="mapopen" target="_blank" rel="noopener" href="#" title="Open in new window" aria-label="Open this map in a new window"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 4H3.5v12.5H16V12M11.5 3H17v5.500M17 3l-7.500 7.500"/></svg></a>
+        <div class="nomap" id="nomap" hidden><span>The live map can’t load in this window.</span><a target="_blank" rel="noopener" href="#">Open the map</a></div></div>
+      <div class="tabs" role="group" aria-label="Choose a map"><button type="button" data-m="civic" aria-pressed="true">Civic Green TLV</button><button type="button" data-m="risk" aria-pressed="false">Trees at risk TLV</button></div>
+    </section>
+    <!-- TREE PHOTOS: listed in TREES below -->
+    <ul class="grid" id="grid"></ul>
+    <div class="photo" id="photo"><img src="assets/hero-modigliani.webp" alt="Date palm and street trees on Amedeo Modigliani Street, Tel Aviv"><span id="plabel"></span></div>
+  </div>
+  <div class="track" id="track"></div>
+</main>
+
+<!-- 5. THE THREE STORIES -->
+<section class="stories" aria-label="Stories">
+  <article>
+    <h2><a href="https://gardenicity.net/Gardenicity-WDGS-Scrolly/">What Did Geddes See?</a></h2>
+    <p>Jaffa’s orange grove culture, mission-driven agricultural farms, Hachsharat HaYishuv’s enabling approach to land development, emerging infrastructure, and post-1918 influenza-era urban planning shaped Geddes’ seminal approach to the interdependence of natural and built systems.</p>
+    <a class="pic" href="https://gardenicity.net/Gardenicity-WDGS-Scrolly/" tabindex="-1" aria-hidden="true"><img src="assets/stories/geddes.webp" width="900" height="900" loading="lazy" alt="Aerial photograph from 1917: fields, dunes and the coast where Tel Aviv would grow"></a>
+  </article>
+  <article>
+    <h2><a href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly/">Civic Green</a></h2>
+    <p>Geddes interrelated the leaf, the lot, the garden, the building, the street, the boulevard, and the park.<br>This multilayered plan shaped Tel Aviv’s growth and its Civic Green culture, where shared public and private green spaces seeded everyday leafy urban life.</p>
+    <a class="pic" href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly/" tabindex="-1" aria-hidden="true"><img src="assets/stories/civic-green.webp" width="900" height="900" loading="lazy" alt="Large trees closing over Gordon Street, Tel Aviv"></a>
+  </article>
+  <article>
+    <h2><a href="https://gardenicity.net/Gardenicity-Growth-Scrolly/">TAMA Green Growth</a></h2>
+    <p>TAMA 38/2 urban renewal is uprooting Tel Aviv’s Civic Green, tree by tree, exposing risks to its ecological resilience and sustainable future.<br>Expanding building footprints, underground parking, and the loss of treed yards are eroding the living canopy, streetscape, and everyday leafy life.</p>
+    <a class="pic" href="https://gardenicity.net/Gardenicity-Growth-Scrolly/" tabindex="-1" aria-hidden="true"><img src="assets/stories/growth.webp" width="900" height="900" loading="lazy" alt="Crane truck working in front of new white apartment buildings"></a>
+  </article>
+</section>
+
+<!-- 6. CIVIC GREEN PLATFORM: background changes from pale to green with the scroll -->
+<section class="platform" id="platform">
+  <h2>Civic Green Platform</h2>
+  <p class="ask">How can new forms of public-private <span style="white-space:nowrap">give-and-take</span> create the next generation of Civic Green?</p>
+  <p class="lead">The Civic Green Platform takes Geddes’ legacy as both a starting point and a challenge: to identify, envision, and project new public-private opportunities and investments that catalyze participatory, green, regenerative urban transformation.</p>
+  <div class="cols">
+    <div>
+      <h3>Civic Green Knowledge</h3>
+      <p>Civic Green sits between disciplines and owners; no single body holds its knowledge. Gardenicity is building a dedicated, open body of Civic Green knowledge:</p>
+      <p><b>Approach:</b> A shared Civic Green framework and terminology connecting land use, ecology, programming, design, stakeholders, communities, and timeframes.</p>
+      <p><b>Research and mapping:</b> Mapping challenges and opportunities across public and private green spaces to support data-informed discovery.</p>
+      <p><b>Methods and indicators:</b> Tools to assess Civic Green scenarios and measure their potential impact as catalysts for change.</p>
+      <p><b>Demonstration projects:</b> Tested, short-term temporary projects, documented as replicable models.</p>
+      <p><b>Community of practice:</b> Events, training, and a cross-sector network.</p>
+    </div>
+    <div>
+      <h3>Designing Civic Green</h3>
+      <p>The platform combines design thinking, real-world data, and local knowledge. Each round brings together public and private stakeholders and communities to explore a shared Civic Green challenge through a participatory process.</p>
+      <p>Through mapping, ideation, and prototyping, participants develop minimum viable opportunities for public-private give-and-take: ideas that advance green, regenerative, and civic values and can be explored with potential partners.</p>
+      <p>Selected ideas may develop into generative demonstration projects, building practical experience and partnerships that inform Civic Green policy and practice and inspire action in other cities.</p>
+      <p>The platform can combine open calls with multi-month design-thinking programs, capacity building, collaborative sessions, and events, connecting public, private, academic, civic, and environmental partners to advance ideas toward implementation.</p>
+    </div>
+  </div>
+  <footer class="credits">
+    <p>Credits: <a href="https://www.megama.net/project/geddes-tlv/">Megama</a> / Rebecca Sternberg, Keren Avni</p>
+    <p><a href="mailto:info@megama.net,rebecca.sternberg@gmail.com">Contact</a></p>
+  </footer>
+</section>
+
+
+<script>
+/* One line per sentence, one [ ] per paragraph */
+const TEXT=[
+ ['Gardenicity marks 100 years of Patrick Geddes’ master plan for Tel Aviv.',
+  'Patrick Geddes visited Palestine in 1919, 1920, and 1925, when he was commissioned to design Tel Aviv’s first General Town Planning Scheme.',
+  'He envisioned a resilient, adaptive, green spatial plan integrating gardens, civic institutions, and public-private infrastructure, laying the foundations for a modern Garden City in the sand.'],
+ ['Inspired by biological systems, Geddes’ town planning scheme fostered generative, serendipitous public-private investment, shaping everyday leafy life in Tel Aviv for over a century.',
+  'Approximately 60% of the city’s green spaces are in the public realm, while 40% are located in private lots.',
+  '‘Civic Green’ is the most enduring legacy of Geddes’ Tel Aviv: a living, multilayered, non-deterministic green framework woven into the city’s spatial, ecological, and social fabric.'],
+ ['Today, with half a million residents and 260,000 daily visitors, this legacy is under growing pressure.',
+  'Scaled-up development, infrastructure expansion, climate change, demographic shifts, social and economic disparities, and ongoing regional conflict are reshaping city life.',
+  'These pressures expose new vulnerabilities in the city’s reciprocal green infrastructure and challenge its verdant foundations.']
+];
+const $=id=>document.getElementById(id),clamp=v=>Math.min(1,Math.max(0,v));
+const easeInOutCubic=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const pin=document.querySelector('.pin'),hero=$('hero'),grid=$('grid');
+
+/* text: one step per sentence, one sentence on screen at a time */
+TEXT.forEach(par=>par.forEach((s,i)=>{
+  const p=document.createElement('p'),b=document.createElement('span');
+  p.className='step'+(i===par.length-1?(par===TEXT[0]?' grow':''):'');b.textContent=s;
+  p.append(b);$('track').append(p);
+}));
+const collectAt=document.createElement('div');collectAt.className='collect';$('track').append(collectAt);
+const growAt=document.querySelectorAll('.step')[TEXT[0].length]; // squares grow before paragraph 2
+
+/* TREES: photo number, description for screen readers, and optional text on the square ('' = none).
+   Photos are assets/trees/01.webp to 24.webp */
+const TREES=[
+  ['Date palm and street trees',''],
+  ['Excavator on the rubble of a demolished building',''],
+  ['Footpath under an arch of trees',''],
+  ['Row of street trees behind parked cars',''],
+  ['Trees leaning over a quiet street',''],
+  ['Rubble behind a construction fence',''],
+  ['Ficus with aerial roots beside a street',''],
+  ['Pale tree trunks in a small garden',''],
+  ['Trees in front of a fenced-off building',''],
+  ['Tall tree in front of an apartment building',''],
+  ['Rubble of a demolished building beside a street',''],
+  ['Street lined with trees and hedges',''],
+  ['Large branching tree against an apartment building',''],
+  ['Cleared building plot',''],
+  ['Man walking between construction fences',''],
+  ['Concrete apartment buildings under construction',''],
+  ['Dense planted garden with a wooden fence',''],
+  ['Cyclist under a canopy of street trees',''],
+  ['Woman walking on a tree-shaded pavement',''],
+  ['Trees and a conifer in front of white buildings',''],
+  ['Ficus with many trunks seen from below',''],
+  ['Road under a bright green canopy',''],
+  ['Bare tree in front of a building under construction',''],
+  ['Tree-lined street with parked cars','']
+];
+const cells=TREES.map(([alt,text],i)=>{
+  const li=document.createElement('li');li.textContent=text;li.setAttribute('role','img');li.setAttribute('aria-label',alt);
+  if(text) li.classList.add('named');
+  li.style.backgroundImage=`url(assets/trees/${String(i+1).padStart(2,'0')}.webp)`;
+  grid.append(li);return li;
+});
+$('plabel').textContent=TREES[0][1];$('plabel').hidden=!TREES[0][1];
+let from,to,mini,map,size,startShift=0;
+function measure(){
+  const W=pin.clientWidth,H=pin.clientHeight,ph=W<=600,gap=ph?7:10;
+  // the 24 grid decides the one square size used for both 6 and 24
+  const cols=ph?4:W<1000?6:8,rows=24/cols;
+  size=Math.min(180,(W-(ph?32:48)-gap*(cols-1))/cols,(H-(ph?60:70)-gap*(rows-1))/rows);
+  const at=(c,n)=>i=>({x:(W-c*size-(c-1)*gap)/2+(i%c)*(size+gap),y:(H-n*size-(n-1)*gap)/2+Math.floor(i/c)*(size+gap)});
+  from=at(3,2);to=at(cols,rows);
+  cells.forEach(c=>{c.style.width=c.style.height=size+'px'});
+  // map window: 1100 wide, 16:9 (smaller on low screens, same shape); 106 = title + buttons; trees collapse into its top left corner
+  const aw=ph?W-32:Math.min(W-48,1100,(H-48-106)*16/9),ah=ph?Math.min(H-28,640):aw*9/16+106,ax=(W-aw)/2,ay=(H-ah)/2;
+  const head=ph?42:46,m=ph?14:20;
+  mini=()=>({x:ax+12,y:ay+head+12,size:m});
+  const at$=$('atlas');at$.style.cssText+=`;left:${ax}px;top:${ay}px;width:${aw}px;height:${ah}px`;
+  at$.style.setProperty('--head',head+'px');
+  if(map) map.resize();
+  document.documentElement.style.setProperty('--under',ay+6+'px'); // empty space below the map block
+  // title starts near the bottom of the screen, as on the story pages, and rises to the centre
+  startShift=(H-(ph?40:96))-((H-$('col').offsetHeight)/2+$('head').offsetHeight);
+  ask();
+}
+/* OPENING: green with title > full-screen photo > shrinks into Tree 1 while the text already scrolls.
+   Each pair is [start, end] in screens scrolled; text = where the running text begins (vh) */
+const V={photoIn:[1.2,1.85],shrink:[2.05,2.95],bg:[1.87,2.03],trees:2.87,text:315};
+document.documentElement.style.setProperty('--start',V.text+'vh');
+const between=(v,[a,b])=>clamp((v-a)/(b-a));
+/* TIMING. s = screens scrolled, g = progress of 6 -> 24 (0 to 1) */
+let s=null,g=null,c=0,turn=0,last=0,running=false;
+/* BACKGROUND: [screens scrolled, colour]. Add a line to add a colour or an in-between tone */
+const background=()=>[
+  [V.bg[0],'#00a95c'],
+  [V.bg[1],'#eaeeec']
+];
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(from,to,k)=>{const p=rgb(from),q=rgb(to);return `rgb(${p.map((n,j)=>Math.round(n+(q[j]-n)*k))})`};
+function colourAt(v){
+  const BACKGROUND=background();
+  let i=0;while(i<BACKGROUND.length-1&&v>BACKGROUND[i+1][0]) i++;
+  const [a,c]=BACKGROUND[i],[b,d]=BACKGROUND[Math.min(i+1,BACKGROUND.length-1)];
+  const k=b>a?clamp((v-a)/(b-a)):0,p=rgb(c),q=rgb(d);
+  return `rgb(${p.map((n,j)=>Math.round(n+(q[j]-n)*k))})`;
+}
+const lastPic=document.querySelector('.stories article:last-child img');
+const goal=()=>[scrollY/innerHeight,clamp((2.2-growAt.getBoundingClientRect().top/innerHeight)/1.3),
+  clamp((1-collectAt.getBoundingClientRect().top/innerHeight)/1.2),
+  clamp(-lastPic.getBoundingClientRect().bottom/innerHeight/.25)]; // turn = pale to green, starts once the three story images have left the screen; c = trees gathering, 0 to 1
+// each tree shrinks into the corner of the map and disappears there, one after another; scrolling up rebuilds the grid
+const flown=i=>easeInOutCubic(clamp((c-i*.017)/.4));
+const left=i=>1-clamp((flown(i)-.86)/.13); // visibility on arrival
+function gather(i,x,y){const e=flown(i),m=mini(i);return `translate(${x+(m.x-x)*e}px,${y+(m.y-y)*e}px) scale(${1+(m.size/size-1)*e})`}
+function paint(){
+  // 1. title stands at the bottom from the start, rises with the scroll; links fade in
+  const up=clamp(s/.65),rise=up*(2-up),lk=clamp((s-.35)/.3);
+  const gone=clamp((s-.9)/.45); // then fades out in place
+  $('col').style.transform=`translateY(${startShift*(1-rise)}px)`;
+  $('links').style.opacity=lk;$('links').style.pointerEvents=lk>.5?'':'none';
+  // 2. background colour follows the scroll
+  pin.style.backgroundColor=colourAt(s);
+  hero.style.opacity=1-gone;hero.style.filter=gone?`blur(${gone*8}px)`:'';hero.style.visibility=gone===1?'hidden':'visible';
+  // 3. two rows slide apart sideways, the lower one rises into line, then new trees join
+  const mx=easeInOutCubic(clamp(g/.34)),my1=easeInOutCubic(clamp(g/.34)),my2=easeInOutCubic(clamp((g-.2)/.32));
+  cells.forEach((el,i)=>{
+    if(i<6){
+      const a=from(i),b=to(i),my=i<3?my1:my2;
+      el.style.transform=gather(i,a.x+(b.x-a.x)*mx,a.y+(b.y-a.y)*my);
+      el.style.opacity=clamp((s-V.trees-i*.045)/.2)*left(i);
+      if(!i) el.style.visibility='hidden'; // the photo stands in for Tree 1
+    }else{
+      const b=to(i),v=easeInOutCubic(clamp((g-.52-(i-6)*.0215)/.11));
+      el.style.transform=gather(i,b.x,b.y+(1-v)*size*.35);el.style.opacity=v*left(i);
+    }
+  });
+  // 4. photo: full screen <-> the place of Tree 1
+  const W=pin.clientWidth,H=pin.clientHeight,k=easeInOutCubic(between(s,V.shrink)),a=from(0),b=to(0);
+  const X=a.x+(b.x-a.x)*mx,Y=a.y+(b.y-a.y)*my1,ph=$('photo');
+  ph.style.transform=`translate(${X*k}px,${Y*k}px)`;
+  ph.style.width=W+(size-W)*k+'px';ph.style.height=H+(size-H)*k+'px';
+  ph.firstElementChild.style.transform=`scale(${1+.6*k})`;
+  ph.style.opacity=easeInOutCubic(between(s,V.photoIn))*left(0);
+  if(c>0){const e=flown(0),m=mini(0),z=size+(m.size-size)*e; // Tree 1 gathers with the others
+    ph.style.transform=`translate(${X+(m.x-X)*e}px,${Y+(m.y-Y)*e}px)`;ph.style.width=ph.style.height=z+'px'}
+  $('plabel').style.opacity=clamp((k-.92)/.08)*(c>0?0:1);
+  // 5. map window opens as the trees leave
+  const o=easeInOutCubic(clamp((c-.5)/.4)),A=$('atlas');
+  A.style.opacity=o;A.style.visibility=o>.02?'visible':'hidden';
+  if(g>.9) startMap();
+  // 6. page background: pale to green
+  document.documentElement.style.backgroundColor=mix('#eaeeec','#00a95c',turn);
+  $('platform').classList.toggle('green',turn>.6); // text switches from black to white
+}
+function tick(now){ // follow the scroll smoothly
+  const dt=Math.max(0,Math.min(50,now-last)),k=1-Math.exp(-dt/110),[ts,tg,tc,tt]=goal();last=now;
+  if(s===null){s=ts;g=tg;c=tc;turn=tt}
+  s+=(ts-s)*k;g+=(tg-g)*k;c+=(tc-c)*k;turn+=(tt-turn)*(1-Math.exp(-dt/420)); /* 420 = how slowly the green follows; higher is slower */
+  if(Math.abs(ts-s)<.0008&&Math.abs(tg-g)<.0008&&Math.abs(tc-c)<.0008&&Math.abs(tt-turn)<.0008){s=ts;g=tg;c=tc;turn=tt;running=false}
+  paint();if(running) requestAnimationFrame(tick);
+}
+function ask(){if(!running){running=true;last=performance.now();requestAnimationFrame(tick)}}
+addEventListener('scroll',ask,{passive:true});addEventListener('resize',measure);
+$('links').addEventListener('focusin',()=>{const y=innerHeight*.75;if(scrollY<y-20) scrollTo(0,y)});
+/* MAPS: the same two Mapbox styles and starting points as the full-screen map pages */
+const MAPS={
+  civic:{title:'Civic Green TLV',url:'https://gardenicity.net/Civic-Green-Map/',style:'mapbox://styles/kavni/cmhkpt4uz00et01pjheur1zc1',center:[34.778726,32.07811],zoom:15.15},
+  risk:{title:'Trees at risk TLV',url:'https://gardenicity.net/Trees_At_Risk/',style:'mapbox://styles/kavni/cmd3iy6e600em01s9duln4zpp',center:[34.7818,32.0853],zoom:15}
+};
+let current='civic',asked=false,moved=false;
+function noMap(){$('nomap').hidden=false}
+function startMap(){ // loads once, shortly before the map is needed
+  if(asked) return;asked=true;
+  const css=document.createElement('link');css.rel='stylesheet';css.href='https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.css';document.head.append(css);
+  const js=document.createElement('script');js.src='https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.js';js.onerror=noMap;
+  js.onload=()=>{
+    if(!mapboxgl.supported()) return noMap();
+    mapboxgl.accessToken='pk.eyJ1Ijoia2F2bmkiLCJhIjoiY2s5YjBqNGY1MGV4aTNobnk0amJncWZweCJ9.gZK_r9CYmb6ZN_mZVmgjNg';const {style,center,zoom}=MAPS[current];
+    try{map=new mapboxgl.Map({container:'map',style,center,zoom,minZoom:10,maxZoom:20,cooperativeGestures:true})}catch(e){return noMap()}
+    map.addControl(new mapboxgl.NavigationControl({visualizePitch:true}),'top-right');
+    let ok=false;map.on('style.load',()=>{ok=true;$('nomap').hidden=true});map.on('error',()=>{if(!ok) noMap()});
+    map.on('movestart',e=>{if(e.originalEvent) moved=true});
+  };
+  document.head.append(js);
+}
+function showMap(id){
+  current=id;const m=MAPS[id];$('maptitle').textContent=m.title;$('mapopen').href=m.url;$('nomap').querySelector('a').href=m.url;
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===id));
+  if(map){map.setStyle(m.style);if(!moved) map.jumpTo({center:m.center,zoom:m.zoom})} // keeps the reader's place once they have moved the map
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showMap(b.dataset.m));showMap('civic');
+measure();document.fonts.ready.then(measure);
+</script>
 </body>
 </html>
