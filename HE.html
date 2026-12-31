@@ -19,7 +19,7 @@ ul,ol{list-style:none}
 .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center;background:#00a95c}
 
 /* 1. GREEN OPENING: same type sizes as the story pages (title 100/100, links 24/30) */
-.hero{position:absolute;inset:0;z-index:2;color:#fff;display:grid;place-items:center;padding:0 24px;text-align:center}
+.hero{position:absolute;top:0;right:0;bottom:0;left:0;z-index:2;color:#fff;display:grid;place-items:center;padding:0 24px;text-align:center}
 .hero h1{font-weight:400;font-size:min(100px,15.5vw);line-height:1}
 .hero p{font-size:24px;line-height:30px;margin:24px auto 0;max-width:22em;text-wrap:balance}
 .hero ol{margin-top:48px;display:grid;gap:10px;font-size:24px;line-height:30px}
@@ -28,7 +28,7 @@ ul,ol{list-style:none}
 .hero a:focus-visible{outline:2px solid #fff;outline-offset:6px}
 
 /* 2. TREE SQUARES: 6, then 24. Positions are set in layout() below */
-.grid{position:absolute;inset:0}
+.grid{position:absolute;top:0;right:0;bottom:0;left:0}
 .grid li{position:absolute;left:0;top:0;background:#b9c8bf center/cover;color:#fff;display:flex;align-items:flex-end;padding:8px 10px;font-size:15px;line-height:1.2;overflow:hidden;will-change:transform,opacity;transform-origin:0 0}
 
 /* HERO PHOTO: full screen, then shrinks into Tree 1 and stays with it */
@@ -36,12 +36,13 @@ ul,ol{list-style:none}
 .photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:25% 45%;transform-origin:20% 26%}
 .grid .named{text-shadow:0 1px 6px #000}
 .photo span[hidden]{display:none}
-.photo span{position:absolute;inset:auto 0 0;padding:34px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.photo span{position:absolute;right:0;bottom:0;left:0;padding:34px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.6))}
 
 /* 3. TEXT RUNNING OVER THE SQUARES */
 .track{position:relative;z-index:1;pointer-events:none;margin-top:-100vh;margin-top:-100svh;padding-top:var(--start,315vh)}
 .step{width:min(578px,100vw - 56px);margin:0 auto 105vh;font-size:22px;line-height:34px}
-.step span{background:rgba(234,238,236,.95);padding:4px 8px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.step span{background:rgba(234,238,236,.95);padding:4px 8px}
+.step i{display:block;font-style:normal;white-space:nowrap} /* one per line, set by lines() below: Safari does not pad every line of right-to-left text by itself */
 .step.grow{margin-bottom:235vh} /* room for the squares to move */
 .collect{height:165vh} /* scroll room: trees gather in the corner, map opens, short hold */
 
@@ -57,8 +58,8 @@ ul,ol{list-style:none}
 .window .mapboxgl-ctrl-top-left{top:50px}
 .window .mapboxgl-ctrl-top-left button{width:40px;height:40px}
 .window{position:relative;flex:1;min-height:0;background:#dce4df;overflow:hidden}
-.window .map{direction:ltr;position:absolute;inset:0;width:100%;height:100%}
-.nomap{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;font-size:20px;line-height:1.45}
+.window .map{direction:ltr;position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+.nomap{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;font-size:20px;line-height:1.45}
 .nomap a{margin:12px auto 0;text-align:center}
 .nomap[hidden]{display:none}
 .window .mapboxgl-touch-pan-blocker{direction:rtl}
@@ -66,9 +67,11 @@ ul,ol{list-style:none}
 .stories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto;gap:0 40px;width:min(100% - 48px,1200px);margin:0 auto;padding:0}
 .stories{position:relative;z-index:1;margin-top:calc(110px - var(--under,0px))} /* 110px from the map block to the titles, same as from the images to Civic Green Platform */
 .stories article{display:grid;grid-template-rows:subgrid;grid-row:span 3} /* keeps the three images level */
+@supports not (grid-template-rows:subgrid){.stories article{display:flex;flex-direction:column}.stories .pic{margin-top:auto}} /* the same in older browsers */
 .stories h2{margin:0 0 10px;font-weight:600;font-size:20px;line-height:28px}
 .stories a{color:#111;text-decoration:none;transition:color .2s}
-.stories a:focus-visible,.stories article:has(a:hover) h2 a{color:#00a86b}
+.stories a:hover,.stories a:focus-visible{color:#00a86b}
+.stories article:has(a:hover) h2 a{color:#00a86b}
 .stories a:focus-visible{outline:3px solid #00a95c;outline-offset:4px}
 .stories p{font-weight:400;font-size:18px;line-height:26px;margin:0 0 26px;text-wrap:pretty}
 .stories img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
@@ -125,7 +128,7 @@ ul,ol{list-style:none}
     </section>
     <!-- TREE PHOTOS: listed in TREES below -->
     <ul class="grid" id="grid"></ul>
-    <div class="photo" id="photo"><img src="assets/hero-modigliani.webp" alt="דקל תמר ועצי רחוב ברחוב אמדאו מודיליאני, תל אביב"><span id="plabel"></span></div>
+    <div class="photo" id="photo"><img src="assets/hero-modigliani.jpg" alt="דקל תמר ועצי רחוב ברחוב אמדאו מודיליאני, תל אביב"><span id="plabel"></span></div>
   </div>
   <div class="track" id="track"></div>
 </main>
@@ -135,17 +138,17 @@ ul,ol{list-style:none}
   <article>
     <h2><a href="https://gardenicity.net/Gardenicity-WDGS-Scrolly-HE/">מה ראה גדס?</a></h2>
     <p>תרבות הפרדסים של יפו, חוות חקלאיות מיסיונריות, גישתה המאפשרת של הכשרת היישוב לפיתוח הקרקע, תשתיות מתהוות ותמורות בתכנון העירוני בעקבות מגפת השפעת של 1918, כל אלה עיצבו את גישתו פורצת הדרך של גדס לתלות ההדדית בין מערכות טבעיות ובנויות.</p>
-    <a class="pic" href="https://gardenicity.net/Gardenicity-WDGS-Scrolly-HE/" tabindex="-1" aria-hidden="true"><img src="assets/stories/geddes.webp" width="900" height="900" loading="lazy" alt="תצלום אוויר משנת 1917: שדות, חולות וקו החוף שבו תצמח תל אביב"></a>
+    <a class="pic" href="https://gardenicity.net/Gardenicity-WDGS-Scrolly-HE/" tabindex="-1" aria-hidden="true"><img src="assets/stories/geddes.jpg" width="900" height="900" loading="lazy" alt="תצלום אוויר משנת 1917: שדות, חולות וקו החוף שבו תצמח תל אביב"></a>
   </article>
   <article>
     <h2><a href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly-HE/">ירוק אזרחי</a></h2>
     <p>גדס קשר בין העלה, המגרש, הגינה, הבניין, הרחוב, השדרה והפארק.<br>תוכנית רב־מערכתית זו עיצבה את צמיחתה של תל אביב ואת תרבות הירוק האזרחי שלה, שבה מארג של שטחים ירוקים ציבוריים, פרטיים ומשותפים הצמיח חיי יומיום עירוניים עלעליים.</p>
-    <a class="pic" href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly-HE/" tabindex="-1" aria-hidden="true"><img src="assets/stories/civic-green.webp" width="900" height="900" loading="lazy" alt="עצים גדולים היוצרים חופה מעל רחוב גורדון, תל אביב"></a>
+    <a class="pic" href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly-HE/" tabindex="-1" aria-hidden="true"><img src="assets/stories/civic-green.jpg" width="900" height="900" loading="lazy" alt="עצים גדולים היוצרים חופה מעל רחוב גורדון, תל אביב"></a>
   </article>
   <article>
     <h2><a href="https://gardenicity.net/Gardenicity-Growth-Scrolly-HE/">צמיחה: ירוק תמ״א</a></h2>
     <p>ההתחדשות העירונית במסגרת תמ״א 38/2 עוקרת את הירוק האזרחי של תל אביב, עץ אחר עץ, וחושפת את הסיכונים לחוסנה האקולוגי ולעתידה כעיר בת־קיימא.<br>התרחבות תכסית הבניינים, הקמת חניונים תת־קרקעיים ואובדן החצרות הנטועות שוחקים את חופת העצים החיה, את נוף הרחוב ואת חיי היומיום העלעליים.</p>
-    <a class="pic" href="https://gardenicity.net/Gardenicity-Growth-Scrolly-HE/" tabindex="-1" aria-hidden="true"><img src="assets/stories/growth.webp" width="900" height="900" loading="lazy" alt="משאית מנוף עובדת מול בנייני מגורים לבנים חדשים"></a>
+    <a class="pic" href="https://gardenicity.net/Gardenicity-Growth-Scrolly-HE/" tabindex="-1" aria-hidden="true"><img src="assets/stories/growth.jpg" width="900" height="900" loading="lazy" alt="משאית מנוף עובדת מול בנייני מגורים לבנים חדשים"></a>
   </article>
 </section>
 
@@ -199,13 +202,25 @@ const pin=document.querySelector('.pin'),hero=$('hero'),grid=$('grid');
 TEXT.forEach(par=>par.forEach((s,i)=>{
   const p=document.createElement('p'),b=document.createElement('span');
   p.className='step'+(i===par.length-1?(par===TEXT[0]?' grow':''):'');b.textContent=s;
-  p.append(b);$('track').append(p);
+  p.append(b);p._text=s;$('track').append(p);
 }));
+/* gives each line of text its own background; runs again when the width or the font changes */
+function lines(){
+  document.querySelectorAll('.step').forEach(p=>{
+    const box=document.createElement('span');box.style.cssText='display:block;padding:4px 0;padding-inline-start:8px';p.textContent='';p.append(box);
+    const words=p._text.match(/[^ \-\u05BE]*[ \-\u05BE]+|[^ \-\u05BE]+$/g).map(w=>{const e=document.createElement('b');e.style.fontWeight='inherit';e.textContent=w;box.append(e);return e});
+    words[words.length-1].style.paddingInlineEnd='8px';
+    const rows=[];let top=null;
+    words.forEach(e=>{const y=e.getBoundingClientRect().top;if(top===null||Math.abs(y-top)>8){rows.push('');top=y}rows[rows.length-1]+=e.textContent});
+    p.textContent='';
+    rows.forEach((l,i)=>{const line=document.createElement('i'),bg=document.createElement('span');bg.textContent=l.trim();line.append(bg);p.append(line);if(i<rows.length-1&&/ $/.test(l)) p.append(' ')});
+  });
+}
 const collectAt=document.createElement('div');collectAt.className='collect';$('track').append(collectAt);
 const growAt=document.querySelectorAll('.step')[TEXT[0].length]; // squares grow before paragraph 2
 
 /* TREES: photo number, description for screen readers, and optional text on the square ('' = none).
-   Photos are assets/trees/01.webp to 24.webp */
+   Photos are assets/trees/01.jpg to 24.jpg */
 const TREES=[
   ['דקל תמר ועצי רחוב',''],
   ['מחפר על הריסות של בניין',''],
@@ -235,7 +250,7 @@ const TREES=[
 const cells=TREES.map(([alt,text],i)=>{
   const li=document.createElement('li');li.textContent=text;li.setAttribute('role','img');li.setAttribute('aria-label',alt);
   if(text) li.classList.add('named');
-  li.style.backgroundImage=`url(assets/trees/${String(i+1).padStart(2,'0')}.webp)`;
+  li.style.backgroundImage=`url(assets/trees/${String(i+1).padStart(2,'0')}.jpg)`;
   grid.append(li);return li;
 });
 $('plabel').textContent=TREES[0][1];$('plabel').hidden=!TREES[0][1];
@@ -337,7 +352,7 @@ function tick(now){ // follow the scroll smoothly
   paint();if(running) requestAnimationFrame(tick);
 }
 function ask(){if(!running){running=true;last=performance.now();requestAnimationFrame(tick)}}
-addEventListener('scroll',ask,{passive:true});addEventListener('resize',measure);
+addEventListener('scroll',ask,{passive:true});let lastW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lastW){lastW=innerWidth;lines()}measure()});
 $('links').addEventListener('focusin',()=>{const y=innerHeight*.75;if(scrollY<y-20) scrollTo(0,y)});
 /* MAPS: the same two Mapbox styles and starting points as the full-screen map pages */
 const MAPS={
@@ -351,7 +366,7 @@ function startMap(){ // loads once, shortly before the map is needed
   const css=document.createElement('link');css.rel='stylesheet';css.href='https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.css';document.head.append(css);
   const js=document.createElement('script');js.src='https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.js';js.onerror=noMap;
   js.onload=()=>{
-    if(!mapboxgl.supported()) return noMap();
+    if(!window.mapboxgl||!mapboxgl.supported()) return noMap();
     mapboxgl.accessToken='pk.eyJ1Ijoia2F2bmkiLCJhIjoiY2s5YjBqNGY1MGV4aTNobnk0amJncWZweCJ9.gZK_r9CYmb6ZN_mZVmgjNg';const {style,center,zoom}=MAPS[current];
     try{map=new mapboxgl.Map({container:'map',style,center,zoom,minZoom:10,maxZoom:20,cooperativeGestures:true,locale:{'TouchPanBlocker.Message':'להזזת המפה השתמשו בשתי אצבעות','NavigationControl.ZoomIn':'התקרבות','NavigationControl.ZoomOut':'התרחקות','NavigationControl.ResetBearing':'איפוס לצפון'}})}catch(e){return noMap()}
     map.addControl(new mapboxgl.NavigationControl({visualizePitch:true}),'top-left');
@@ -366,7 +381,7 @@ function showMap(id){
   if(map){map.setStyle(m.style);if(!moved) map.jumpTo({center:m.center,zoom:m.zoom})} // keeps the reader's place once they have moved the map
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showMap(b.dataset.m));showMap('civic');
-measure();document.fonts.ready.then(measure);
+lines();measure();document.fonts.ready.then(()=>{lines();measure()});
 </script>
 </body>
 </html>
