@@ -1,372 +1,1624 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-baseline="stable-2025-10-01__rails-460px__galC-6-only">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gardenicity</title>
-<meta name="claude:search" content="Opening of the Gardenicity landing page about Patrick Geddes' plan for Tel Aviv. On scroll, a white title and three story links appear on a green screen, a street photo of a date palm fades in and shrinks into the first of six squares, and the squares grow to a grid of 24 photos of trees and building sites in Tel Aviv while text runs over them. At the end the photos gather in a corner and an interactive map window opens, with a switch between a Civic Green map and a Trees at risk map, followed by three columns that link to the stories, then a green section about the Civic Green Platform.">
-<meta name="description" content="Gardenicity marks 100 years of Patrick Geddes’ master plan for Tel Aviv.">
-<meta name="theme-color" content="#00a95c">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Gardenicity — Growth</title>
+
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.css" rel="stylesheet" />
+
 <style>
-@font-face{font-family:"Liebling Pro";font-weight:400;font-display:swap;src:url("assets/fonts/LieblingProRegular.woff2") format("woff2")}
-@font-face{font-family:"Liebling Pro";font-weight:700;font-display:swap;src:url("assets/fonts/LieblingProBold.woff2") format("woff2")}
-*{box-sizing:border-box}
-html{background:#eaeeec}
-html,body{margin:0;color:#111;font-family:"Liebling Pro",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-h1,p,ul,ol{margin:0;padding:0}
-ul,ol{list-style:none}
+/* ==========================================================
+   LIEBLING PRO — FULL FONT FAMILY (ALL WEIGHTS)
+   Internal family name confirmed: "Liebling Pro"
+   ========================================================== */
 
-.story{position:relative}
-.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center;background:#00a95c}
+@font-face {
+    font-family: "Liebling Pro";
+    src: url("assets/fonts/LieblingProThin.woff2") format("woff2"),
+         url("assets/fonts/LieblingProThin.woff") format("woff");
+    font-weight: 100;
+    font-style: normal;
+    font-display: swap;
+}
 
-/* 1. GREEN OPENING: same type sizes as the story pages (title 100/100, links 24/30) */
-.hero{position:absolute;inset:0;z-index:2;color:#fff;display:grid;place-items:center;padding:0 24px;text-align:center}
-.hero h1{font-weight:400;font-size:min(100px,15.5vw);line-height:1}
-.hero p{font-size:24px;line-height:30px;margin:24px auto 0;max-width:22em;text-wrap:balance}
-.hero ol{margin-top:48px;display:grid;gap:10px;font-size:24px;line-height:30px}
-.hero a{color:#fff;text-decoration:none}
-.hero a:hover,.hero a:focus-visible{text-decoration:underline;text-underline-offset:.28em;text-decoration-thickness:2px}
-.hero a:focus-visible{outline:2px solid #fff;outline-offset:6px}
+@font-face {
+    font-family: "Liebling Pro";
+    src: url("assets/fonts/LieblingProLight.woff2") format("woff2"),
+         url("assets/fonts/LieblingProLight.woff") format("woff");
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
 
-/* 2. TREE SQUARES: 6, then 24. Positions are set in layout() below */
-.grid{position:absolute;inset:0}
-.grid li{position:absolute;left:0;top:0;background:#b9c8bf center/cover;color:#fff;display:flex;align-items:flex-end;padding:8px 10px;font-size:15px;line-height:1.2;overflow:hidden;will-change:transform,opacity;transform-origin:0 0}
+@font-face {
+    font-family: "Liebling Pro";
+    src: url("assets/fonts/LieblingProRegular.woff2") format("woff2"),
+         url("assets/fonts/LieblingProRegular.woff") format("woff");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
 
-/* HERO PHOTO: full screen, then shrinks into Tree 1 and stays with it */
-.photo{position:absolute;z-index:1;left:0;top:0;overflow:hidden;color:#fff;font-size:15px;line-height:1.2}
-.photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:25% 45%;transform-origin:20% 26%}
-.grid .named{text-shadow:0 1px 6px #000}
-.photo span[hidden]{display:none}
-.photo span{position:absolute;inset:auto 0 0;padding:34px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+@font-face {
+    font-family: "Liebling Pro";
+    src: url("assets/fonts/LieblingProMedium.woff2") format("woff2"),
+         url("assets/fonts/LieblingProMedium.woff") format("woff");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
 
-/* 3. TEXT RUNNING OVER THE SQUARES */
-.track{position:relative;z-index:1;pointer-events:none;margin-top:-100vh;margin-top:-100svh;padding-top:var(--start,315vh)}
-.step{width:min(578px,100vw - 56px);margin:0 auto 105vh;font-size:22px;line-height:34px}
-.step span{background:rgba(234,238,236,.95);padding:4px 8px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.step.grow{margin-bottom:235vh} /* room for the squares to move */
-.collect{height:165vh} /* scroll room: trees gather in the corner, map opens, short hold */
+@font-face {
+    font-family: "Liebling Pro";
+    src: url("assets/fonts/LieblingProBold.woff2") format("woff2"),
+         url("assets/fonts/LieblingProBold.woff") format("woff");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
 
-/* 4. MAP WINDOW */
-.grid,.photo{pointer-events:none}
-.atlas{position:absolute;display:flex;flex-direction:column;visibility:hidden;opacity:0}
-.atlas header{display:flex;align-items:center;gap:16px;height:var(--head)}
-.atlas h2{margin:0;font-weight:600;font-size:20px;line-height:28px}
-.nomap a{color:#111;text-underline-offset:.25em}
-/* open-in-new-window icon sits on the map, zoom buttons below it */
-#mapopen{position:absolute;z-index:3;top:10px;right:10px;width:40px;height:40px;display:grid;place-items:center;background:#fff;color:#111;border-radius:4px;box-shadow:0 0 0 2px rgba(0,0,0,.1)}
-#mapopen:hover{background:#111;color:#fff}
-.window .mapboxgl-ctrl-top-right{top:50px}
-.window .mapboxgl-ctrl-top-right button{width:40px;height:40px}
-.window{position:relative;flex:1;min-height:0;background:#dce4df;overflow:hidden}
-.window .map{position:absolute;inset:0;width:100%;height:100%}
-.nomap{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;font-size:20px;line-height:1.45}
-.nomap a{margin:12px auto 0;text-align:center}
-.nomap[hidden]{display:none}
-.window .mapboxgl-scroll-zoom-blocker{display:none} /* no dark message when scrolling over the map */
-.stories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto;gap:0 40px;width:min(100% - 48px,1200px);margin:0 auto;padding:0}
-.stories{position:relative;z-index:1;margin-top:calc(110px - var(--under,0px))} /* 110px from the map block to the titles, same as from the images to Civic Green Platform */
-.stories article{display:grid;grid-template-rows:subgrid;grid-row:span 3} /* keeps the three images level */
-.stories h2{margin:0 0 10px;font-weight:600;font-size:20px;line-height:28px}
-.stories a{color:#111;text-decoration:none;transition:color .2s}
-.stories a:focus-visible,.stories article:has(a:hover) h2 a{color:#00a86b}
-.stories a:focus-visible{outline:3px solid #00a95c;outline-offset:4px}
-.stories p{font-weight:400;font-size:18px;line-height:26px;margin:0 0 26px;text-wrap:pretty}
-.stories img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
-@media(max-width:900px){.stories{display:block;width:min(100% - 32px,560px);margin-top:calc(80px - var(--under,0px));padding:0}.stories article{display:block}.stories article+article{margin-top:64px}}
-.platform{color:#111;transition:color .5s;width:min(100% - 48px,1200px);min-height:125vh;display:flex;flex-direction:column;margin:0 auto;padding:110px 0 48px} /* text turns from black to white with the background, see section 6 in paint() */
-.platform h2,.platform .ask{margin:0;font-weight:600;font-size:20px;line-height:28px} /* same as the story titles */
-.platform.green{color:#fff}
-.platform .ask{text-wrap:pretty}
-.platform .lead{font-size:18px;line-height:26px;margin:10px 0 0}
-.platform>:not(.credits){width:calc((100% - 80px)/3*2 + 40px);margin-left:auto;margin-right:auto} /* two thirds, centred under the three columns */
-.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:56px}
-.cols h3{margin:0 0 10px;font-weight:600;font-size:20px;line-height:28px}
-.cols p{font-weight:400;font-size:18px;line-height:26px;margin:0 0 16px;text-wrap:pretty}
-.cols b{font-weight:700}
-.credits{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 40px;margin-top:auto;padding-top:80px;font-weight:400;font-size:18px;line-height:26px}
-.credits a{color:inherit;text-underline-offset:.2em}
-.credits a:hover{text-decoration-thickness:2px}
-.credits a:focus-visible{outline:2px solid;outline-offset:4px}
-@media(max-width:900px){.platform{width:calc(100% - 32px);padding:80px 0 48px}.platform>:not(.credits){width:100%}.cols{display:block;margin-top:56px}.cols div+div{margin-top:52px}.credits{padding-top:64px}}
-.tabs{display:flex;justify-content:center;gap:10px;padding:14px 0 6px}
-.tabs button{font:700 16px/1 "Liebling Pro",sans-serif;padding:12px 15px;border:0;border-radius:4px;background:#fff;color:#111;box-shadow:0 2px 4px rgba(0,0,0,.3);cursor:pointer;transition:background-color .2s} /* as the Exit Map button */
-.tabs button:hover{color:var(--on)}
-.tabs button[aria-pressed=true]{background:var(--on);color:#fff}
-[data-m=civic]{--on:#00a86b}
-[data-m=risk]{--on:#c9331f}
-.atlas :focus-visible{outline:3px solid #00a95c;outline-offset:3px}
+@font-face {
+    font-family: "Liebling Pro";
+    src: url("assets/fonts/LieblingProExtraBold.woff2") format("woff2"),
+         url("assets/fonts/LieblingProExtraBold.woff") format("woff");
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+}
 
-@media(max-width:600px){.photo{font-size:13px}.photo span{padding:24px 6px 5px}.grid li{padding:5px 6px;font-size:13px}.step{font-size:20px;line-height:31px}}
+@font-face {
+    font-family: "Liebling Pro";
+    src: url("assets/fonts/LieblingProBlack.woff2") format("woff2"),
+         url("assets/fonts/LieblingProBlack.woff") format("woff");
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* FORCE LIEBLING PRO SITEWIDE */
+* {
+    font-family: "Liebling Pro", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif !important;
+}
+
+/* Section running text → Liebling Pro Light (300) (S15 remains regular) */
+.s1-text p,
+.s2-text p,
+.s4-text p,
+.s5-text p,
+.s9-text p,
+.s11-text p,
+.s13-text p,
+.s14-text p,
+.sTAMA-text p {
+    font-weight: 300 !important;
+}
+   
+/* Rail running text → Liebling Pro Light (300) + tuned line-height */
+.sRail-left p,
+.sRail-right p,
+.sRail-text p {
+    font-weight: 300 !important;
+    line-height: 1.35 !important;
+}
+
+/* ===== Base ===== */
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: #eaeeec;
+    color: #fff;
+    font-family: "Liebling Pro", "Acumin Pro", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+}
+
+:root{
+/* HERO */
+--shift:0px; --titleOpacity:0; --linksOpacity:0; --heroAlpha:1; --heroBlur:0;
+/* S1 */
+--s1:0; --s1Overlay:0; --s1Y:0px; --s1ImgOpacity:0;
+/* S2 */
+--s2:0; --s2Overlay:0; --s2Y:0px; --s2ImgOpacity:0;
+/* gallery-A-Left */
+--galA:0;
+--galAImg0Opacity:0; --galAImg1Opacity:0; --galAImg2Opacity:0; --galAImg3Opacity:0;
+--galAReady:0;
+
+/* NEW: GEDDES PLAN (Like S2) */
+--sTAMA:0; --sTAMAOverlay:0; --sTAMAY:0px; --sTAMAImgOpacity:0;
+
+/* S3 (full bleed) */
+--s3:0; --s3ImgOpacity:0; --s3Scale:1;
+/* S4 */
+--s4:0; --s4Overlay:0; --s4Y:0px; --s4ImgOpacity:0;
+/* NEW MAP SECTION */
+--sMapA:0; --sMapAImgOpacity:0; /* --sMapAScale removed */
+/* S5 */
+--s5:0; --s5Overlay:0; --s5Y:0px; --s5ImgOpacity:0;
+/* gallery-B-Center */
+--galB:0;
+--galBImg0Opacity:0; --galBImg1Opacity:0; --galBImg2Opacity:0; --galBImg3Opacity:0; --galBImg4Opacity:0;
+--galBReady:0;
+/* S8 (full bleed) */
+--s8:0; --s8ImgOpacity:0; --s8Scale:1; --s8Ready:0;
+/* S9 */
+--s9:0; --s9Overlay:0; --s9Y:0px; --s9ImgOpacity:0;
+/* gallery-C-Right (media left, no text) */
+--galC:0;
+--galCImg0Opacity:0; --galCImg1Opacity:0; --galCImg2Opacity:0; --galCImg3Opacity:0; --galCImg4Opacity:0; --galCImg5Opacity:0;
+--galCReady:0;
+/* S11 (left text / right image) */
+--s11:0; --s11Overlay:0; --s11Y:0px; --s11ImgOpacity:0;
+/* S12 (full bleed) */
+--s12:0; --s12ImgOpacity:0; --s12Scale:1; --s12Ready:0;
+/* S13 (like S1) */
+--s13:0; --s13Overlay:0; --s13Y:0px; --s13ImgOpacity:0;
+/* S14 (like S2) */
+--s14:0; --s14Overlay:0; --s14Y:0px; --s14ImgOpacity:0;
+/* S15 (full bleed + centered overlay) */
+--s15:0; --s15Overlay:0; --s15Y:0px; --s15ImgOpacity:0; --s15Scale:1; --s15Ready:0;
+}
+
+/* ===== HERO (unchanged) ===== */
+.hero-fixed{
+position:fixed; inset:0; z-index:3;
+opacity:var(--heroAlpha);
+filter:blur(calc(var(--heroBlur)*10px));
+pointer-events:auto; will-change:opacity,filter;
+}
+.hero-bg{
+position:absolute; inset:0;
+background:url("assets/hero1growth.jpg") center/cover no-repeat;
+opacity:0; animation:heroIn 900ms ease-out forwards; pointer-events:none;
+}
+@keyframes heroIn{ from{opacity:0} to{opacity:1} }
+.hero-media{
+position:absolute; top:96px; bottom:96px; left:96px; right:82px;
+display:flex; align-items:flex-end; justify-content:flex-start; overflow:hidden;
+}
+.col{ position:relative; max-width:700px; transform:translateY(var(--shift)); will-change:transform; }
+.hero-title{ margin:0 0 24px 0; font-weight:400; font-size:100px; line-height:100px; opacity:var(--titleOpacity); }
+.hero-title .line{ display:block; }
+.hero-links{ display:flex; flex-direction:column; gap:10px; font-size:24px; line-height:30px; opacity:var(--linksOpacity); }
+.hero-links a{ color:#fff; text-decoration:none; transition:color .2s ease; }
+.hero-links a:hover,.hero-links a:focus-visible{ color:#00A86B; }
+.driver{ height:200vh; }
+
+/* ===== PINNED FRAMES ===== */
+figure.frame { margin: 0; }
+
+.frame {
+  position: fixed;
+  z-index: 1;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* === MapA: base state (MODIFIED for GL JS DIV) === */
+.sMapA-frame {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  opacity: var(--sMapAImgOpacity);
+  z-index: 4;
+}
+
+/* FIX: Ensure full-bleed layout in V21 */
+.sMapA-frame {
+  position: fixed !important;
+  width: 100% !important;
+  height: 100% !important;
+  inset: 0 !important;   /* Equivalent to top/right/bottom/left = 0 */
+}
+
+/* Mapbox container must also stretch fully */
+#mapA-container {
+  width: 100% !important;
+  height: 100% !important;
+  position: relative;
+}
+
+/* Exit button stays above everything */
+#exit-map-button {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 200 !important;
+}
+
+/* === Map container (GL JS DIV) === */
+#mapA-container { /* TARGETING THE NEW DIV */
+  width: 100%;
+  height: 100%;
+  position: relative; /* Mapbox needs a defined size */
+  /* Starts disabled, JS enables when visible */
+  pointer-events: none;
+}
+/* IMPORTANT: Mapbox GL JS map container must have a fixed size */
+.sMapA-frame, #mapA-container {
+    width: 100%;
+    height: 100%;
+}
+
+/* === When map active (visible) === */
+.sMapA-frame.active #mapA-container {
+  pointer-events: auto;
+  z-index: 10 !important;
+}
+
+
+/* === Disable map when faded === */
+.sMapA-frame[style*="opacity:0"] {
+  pointer-events: none !important;
+}
+
+/* ======================================================
+   ADDED: Explicit Exit Button CSS
+   Position: Absolute within .sMapA-frame (Top-Left)
+   Visibility: Controlled by parent .active class
+   ====================================================== */
+#exit-map-button {
+    position: absolute; /* Keeps it inside the frame without affecting flow */
+    top: 20px;
+    left: 20px;
+    z-index: 100; /* Above the map (z-index 10) */
+    
+    background-color: #00A86B; /* Civic Green */
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 10px 15px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+    text-transform: none;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    transition: background-color 0.2s ease, opacity 0.3s ease;
+    
+    /* Hidden by default */
+    opacity: 0;
+    pointer-events: none;
+}
+
+#exit-map-button:hover {
+    background-color: #007A50;
+}
+
+/* Only show when map section is active */
+.sMapA-frame.active #exit-map-button {
+    opacity: 1;
+    pointer-events: auto;
+}
+/* ====================================================== */
+
+
+/* S1 image RIGHT (text left) */
+.s1-frame {
+  top: 96px;
+  bottom: 96px;
+  left: calc(96px + 460px + 96px);
+  right: 82px;
+  opacity: var(--s1ImgOpacity);
+}
+
+/* S2 image LEFT (mirror) */
+.s2-frame{
+top:96px; bottom:96px;
+left: 96px;
+right: calc(82px + 96px + 460px);
+opacity: var(--s2ImgOpacity);
+}
+
+/* gallery-A-Left (right media area) */
+.galA-left-frame{
+top:96px; bottom:96px;
+left: calc(96px + 460px + 96px);
+right: 82px;
+display:block;
+}
+.galA-left-frame img{
+position:absolute; inset:0;
+width:100%; height:100%;
+object-fit:contain; object-position:center;
+will-change:opacity;
+}
+#galA-img0{ opacity: var(--galAImg0Opacity); }
+#galA-img1{ opacity: var(--galAImg1Opacity); }
+#galA-img2{ opacity: var(--galAImg2Opacity); }
+#galA-img3{ opacity: var(--galAImg3Opacity); }
+
+/* NEW: GEDDES PLAN FRAME (Left Image, matches S2) */
+.sTAMA-frame { top: 96px; bottom: 96px; left: 96px; right: calc(82px + 96px + 460px); opacity: var(--sTAMAImgOpacity); }
+
+/* S3 full-bleed */
+.s3-frame{ top:0; right:0; bottom:0; left:0; opacity:var(--s3ImgOpacity); }
+.frame.s3-frame>img{
+width:100%; height:100%;
+object-fit:cover !important; object-position:center;
+transform: scale(var(--s3Scale));
+transform-origin: center center;
+will-change: transform;
+}
+
+/* S4 image RIGHT */
+.s4-frame{
+top:96px; bottom:96px;
+left: calc(96px + 460px + 96px);
+right: 82px;
+opacity: var(--s4ImgOpacity);
+}
+
+/* MapA full-bleed (MODIFIED FOR GL JS) */
+.sMapA-frame{
+    top:0; right:0; bottom:0; left:0;
+    opacity:var(--sMapAImgOpacity);
+}
+
+/* S5 image LEFT */
+.s5-frame{
+top:96px; bottom:96px;
+left: 96px;
+right: calc(82px + 96px + 460px);
+opacity: var(--s5ImgOpacity);
+}
+
+/* gallery-B-Center */
+.galB-center-frame{
+top:96px; bottom:96px; left:96px; right:82px;
+display:block;
+}
+.galB-center-frame img{
+position:absolute; inset:0;
+width:100%; height:100%;
+object-fit:contain; object-position:center;
+will-change:opacity;
+}
+#galB-img0{ opacity: var(--galBImg0Opacity); }
+#galB-img1{ opacity: var(--galBImg1Opacity); }
+#galB-img2{ opacity: var(--galBImg2Opacity); }
+#galB-img3{ opacity: var(--galBImg3Opacity); }
+#galB-img4{ opacity: var(--galBImg4Opacity); }
+
+/* S8 full-bleed */
+.s8-frame{ top:0; right:0; bottom:0; left:0; opacity:var(--s8ImgOpacity); }
+.frame.s8-frame>img{
+width:100%; height:100%;
+object-fit:cover !important; object-position:center;
+transform: scale(var(--s8Scale));
+transform-origin: center center;
+will-change: transform;
+}
+
+/* S9 image RIGHT (like S1/S4) */
+.s9-frame{
+top:96px; bottom:96px;
+left: calc(96px + 460px + 96px);
+right: 82px;
+opacity: var(--s9ImgOpacity);
+}
+
+/* gallery-C-Right (media on LEFT, no text) */
+.galC-left-frame{
+top:96px; bottom:96px;
+left: 96px;
+right: calc(82px + 96px + 460px);
+display:block;
+}
+.galC-left-frame img{
+position:absolute; inset:0;
+width:100%; height:100%;
+object-fit:contain; object-position:center;
+will-change:opacity;
+}
+#galC-img0{ opacity: var(--galCImg0Opacity); }
+#galC-img1{ opacity: var(--galCImg1Opacity); }
+#galC-img2{ opacity: var(--galCImg2Opacity); }
+#galC-img3{ opacity: var(--galCImg3Opacity); }
+#galC-img4{ opacity: var(--galCImg4Opacity); }
+#galC-img5{ opacity: var(--galCImg5Opacity); }
+
+/* S11 image RIGHT (like S1/S4/S9) */
+.s11-frame{
+top:96px; bottom:96px;
+left: calc(96px + 460px + 96px);
+right: 82px;
+opacity: var(--s11ImgOpacity);
+}
+
+/* S12 full-bleed */
+.s12-frame{ top:0; right:0; bottom:0; left:0; opacity:var(--s12ImgOpacity); }
+.frame.s12-frame>img{
+width:100%; height:100%;
+object-fit:cover !important; object-position:center;
+transform: scale(var(--s12Scale));
+transform-origin: center center;
+will-change: transform;
+}
+
+/* S13 image RIGHT (like S1) */
+.s13-frame{
+top:96px; bottom:96px;
+left: calc(96px + 460px + 96px);
+right: 82px;
+opacity: var(--s13ImgOpacity);
+}
+
+/* S14 image LEFT (like S2) */
+.s14-frame{
+top:96px; bottom:96px;
+left: 96px;
+right: calc(82px + 96px + 460px);
+opacity: var(--s14ImgOpacity);
+}
+
+/* S15 full-bleed */
+.s15-frame{ top:0; right:0; bottom:0; left:0; opacity:var(--s15ImgOpacity); }
+.frame.s15-frame>img{
+width:100%; height:100%;
+object-fit:cover !important; object-position:center;
+transform: scale(var(--s15Scale));
+transform-origin: center center;
+will-change: transform;
+}
+
+/* ===== SECTION DRIVERS ===== */
+.s1-wrap, .s2-wrap, .galA-left-wrap,
+.sTAMA-wrap, /* NEW */
+.s3-wrap, .s4-wrap, .s5-wrap,
+.sMapA-wrap, /* NEW */
+.galB-center-wrap, .s8-wrap, .s9-wrap, .galC-left-wrap, .s11-wrap, .s12-wrap,
+.s13-wrap, .s14-wrap, .s15-wrap{
+position:relative; height:280vh; background:#f8fbf2;
+}
+
+/* ===== TEXT OVERLAYS (rails) ===== */
+.s1-overlay, .s2-overlay, .sTAMA-overlay, .s4-overlay, .s5-overlay, .s9-overlay, .s11-overlay, .s13-overlay, .s14-overlay, .s15-overlay{
+position:fixed; inset:0; z-index:2; pointer-events:none;
+}
+.s1-overlay{ opacity:var(--s1Overlay); }
+.s2-overlay{ opacity:var(--s2Overlay); }
+.sTAMA-overlay{ opacity:var(--sTAMAOverlay); } /* NEW */
+.s4-overlay{ opacity:var(--s4Overlay); }
+.s5-overlay{ opacity:var(--s5Overlay); }
+.s9-overlay{ opacity:var(--s9Overlay); }
+.s11-overlay{ opacity:var(--s11Overlay); }
+.s13-overlay{ opacity:var(--s13Overlay); }
+.s14-overlay{ opacity:var(--s14Overlay); }
+.s15-overlay{ opacity:var(--s15Overlay); }
+
+/* LEFT rails (text left) */
+.s1-rail, .s4-rail, .s9-rail, .s11-rail, .s13-rail{
+position:absolute; top:0; bottom:0; left:96px; width:460px; overflow:hidden;
+}
+
+/* RIGHT rails (text right) */
+.s2-rail, .sTAMA-rail, .s5-rail, .s14-rail{
+position:absolute; top:0; bottom:0; right:96px; width:460px; overflow:hidden;
+}
+
+.s1-text{ transform:translateY(var(--s1Y)); color:#111; }
+.s2-text{ transform:translateY(var(--s2Y)); color:#111; text-align:left; }
+.sTAMA-text{ transform:translateY(var(--sTAMAY)); color:#111; text-align:left; } /* NEW */
+.s4-text{ transform:translateY(var(--s4Y)); color:#111; }
+.s5-text{ transform:translateY(var(--s5Y)); color:#111; text-align:left; }
+.s9-text{ transform:translateY(var(--s9Y)); color:#111; }
+.s11-text{ transform:translateY(var(--s11Y)); color:#111; }
+.s13-text{ transform:translateY(var(--s13Y)); color:#111; }
+.s14-text{ transform:translateY(var(--s14Y)); color:#111; text-align:left; }
+
+/* ===== S15: CENTER COLUMN OVERLAY (centered text) ===== */
+.s15-rail{
+position:absolute; top:0; bottom:0;
+left:50%; transform:translateX(-50%);
+width:700px; max-width:calc(100vw - 96px - 82px);
+overflow:hidden;
+}
+.s15-text{
+transform:translateY(var(--s15Y));
+color:#fff; text-align:center;
+}
+.s1-text p, .s2-text p, .sTAMA-text p, .s4-text p, .s5-text p, .s9-text p, .s11-text p, .s13-text p, .s14-text p, .s15-text p{
+margin:0 0 14px 0; font-size:20px; line-height:28px;
+}
+.after{ min-height:120vh; }
+
+/* ===== PATCH: Enable S15 links only in S15 ===== */
+.s15-overlay{
+z-index:3;
+pointer-events:none;
+}
+.s15-overlay[style*="opacity: 1"] {
+pointer-events:auto;
+}
+.s15-text{
+position:relative;
+z-index:4;
+pointer-events:auto;
+}
+.s15-text a{
+color:#fff;
+text-decoration:none;
+transition:color .2s ease;
+position:relative;
+z-index:5;
+}
+.s15-text a:hover,
+.s15-text a:focus-visible{
+color:#00A86B;
+}
+/*
+=====================================================
+MOBILE RESPONSIVE (max-width:600px) - DEDICATED MOBILE VIEW
+=====================================================
+*/
+@media (max-width:600px){
+body {
+margin:0;
+padding:0;
+background:#f8fbf2;
+}
+
+/* ==== HERO (Aligned to 11vw) ==== */
+.hero-media {
+top:20px; bottom:20px; left:20px; right:20px;
+}
+.hero-title {
+font-size: 11vw !important; /* FIXED */
+line-height: 1.05;
+word-wrap: break-word;
+}
+.hero-links {
+font-size:20px;
+line-height:26px;
+}
+
+/* ==== SECTION WRAPS (No changes) ==== */
+.s1-wrap, .s2-wrap, .sTAMA-wrap, .s4-wrap, .s5-wrap,
+.s9-wrap, .s11-wrap, .s13-wrap, .s14-wrap {
+position:relative;
+min-height:200vh;
+background:#f8fbf2;
+}
+
+/* ==== SECTION IMAGES (No changes) ==== */
+.s1-frame, .s2-frame, .sTAMA-frame, .s4-frame, .s5-frame,
+.s9-frame, .s11-frame, .s13-frame, .s14-frame {
+position:fixed;
+top:20px; bottom:20px; left:20px; right:20px;
+display:flex;
+align-items:center;
+justify-content:center;
+z-index:1;
+pointer-events:none;
+}
+.s1-frame img, .s2-frame img, .sTAMA-frame img, .s4-frame img, .s5-frame img,
+.s9-frame img, .s11-frame img, .s13-frame img, .s14-frame img {
+width:100%;
+height:auto;
+object-fit:contain;
+display:block;
+}
+
+/* ==== TEXT OVERLAY (Base Structure & BACKGROUND) ==== */
+.s1-overlay, .s2-overlay, .sTAMA-overlay, .s4-overlay, .s5-overlay,
+.s9-overlay, .s11-overlay, .s13-overlay, .s14-overlay, .s15-overlay {
+position:relative !important;
+opacity:1 !important;
+pointer-events:auto !important;
+transform:none !important;
+padding:0 20px 80px; /* Base padding */
+max-width:100% !important; /* Full width */
+margin:0 auto;
+background:#f8fbf2 !important; /* Base background for S1-S14 */
+z-index:2;
+}
+
+/* S15 Overlay Overrides */
+.s15-overlay {
+background: transparent !important;
+max-width: 100% !important;
+padding: 80px 20px 80px !important; 
+margin: 0 auto !important;
+position: relative !important;
+z-index: 5 !important;
+}
+
+/* S15 Rail Structural Reset */
+.s1-rail, .s2-rail, .sTAMA-rail, .s4-rail, .s5-rail,
+.s9-rail, .s11-rail, .s13-rail, .s14-rail, .s15-rail {
+position:relative !important;
+width:100% !important;
+margin:0 !important;
+left:auto !important;
+right:auto !important;
+transform: none !important;
+}
+.s15-rail {
+left: 0 !important;
+right: 0 !important;
+transform: none !important;
+margin: 0 auto !important;
+}
+
+
+/* ==== TEXT (Margins & Color) ==== */
+.s1-text, .s2-text, .sTAMA-text, .s4-text, .s5-text,
+.s9-text, .s11-text, .s13-text, .s14-text, .s15-text {
+transform:none !important;
+color:#111;
+text-align:left;
+font-size:18px;
+line-height:26px;
+margin:80px 0 80px 0;
+}
+
+/* S15 Text and Link Styling */
+.s15-text {
+color:#fff !important;
+text-align:center !important;
+padding:0 !important;
+margin: 80px auto 80px auto !important;
+max-width: 100% !important;
+width: 100% !important;
+position: relative !important;
+left: 50% !important;
+transform: translateX(-50%) !important;
+}
+
+/* S15 Link Fixes */
+.s15-text a {
+color:#fff !important;
+text-decoration: none !important;
+transition: color .2s ease;
+display: inline-block !important;
+position: relative !important;
+z-index: 100 !important;
+}
+.s15-text a:hover, .s15-text a:focus, .s15-text a:focus-visible, .s15-text a:active {
+color: #00A86B !important;
+opacity: 1 !important;
+}
+
+
+/* ==== GALLERIES & FULL BLEEDS ==== */
+.galA-left-frame, .galB-center-frame, .galC-left-frame {
+left:20px; right:20px;
+}
+.frame.s3-frame, .frame.s8-frame, .frame.s12-frame, .frame.s15-frame, .frame.sMapA-frame {
+left:0; right:0; top:0; bottom:0;
+}
+}
+
+/*
+=====================================================
+TABLET RESPONSIVE (min-width:601px and max-width:1023px)
+=====================================================
+*/
+@media (min-width:601px) and (max-width:1023px) {
+
+/* Hero Text Scaling (Aligned to 11vw) */
+.hero-title {
+font-size: clamp(80px, 11vw, 110px) !important; /* FIXED */
+line-height: 1.05 !important;
+}
+.hero-links {
+font-size: 24px !important;
+line-height: 28px !important;
+}
+
+/* Structural & Containment Fixes */
+.s1-wrap, .s2-wrap, .sTAMA-wrap, .s4-wrap, .s5-wrap,
+.s9-wrap, .s11-wrap, .s13-wrap, .s14-wrap {
+min-height: 200vh !important;
+background: #f8fbf2 !important;
+}
+
+.s1-overlay, .s2-overlay, .sTAMA-overlay, .s4-overlay, .s5-overlay,
+.s9-overlay, .s11-overlay, .s13-overlay, .s14-overlay, .s15-overlay {
+max-width: 600px !important;
+padding:0 !important;
+margin:0 auto !important;
+background:#f8fbf2 !important;
+position: relative !important;
+opacity: 1 !important;
+pointer-events: auto !important;
+transform: none !important;
+}
+.s15-overlay {
+background: transparent !important;
+padding: 80px 0 80px 0 !important;
+z-index: 5 !important;
+}
+
+.s1-frame, .s2-frame, .sTAMA-frame, .s4-frame, .s5-frame,
+.s9-frame, .s11-frame, .s13-frame, .s14-frame {
+position: absolute !important;
+left: 50% !important;
+transform: translateX(-50%) !important;
+width: 600px !important;
+margin: 0 auto !important;
+top: 0 !important; bottom: 0 !important;
+padding: 20px !important;
+}
+
+.s1-text, .s2-text, .sTAMA-text, .s4-text, .s5-text, .s9-text, .s11-text, .s13-text, .s14-text, .s15-text {
+padding: 0 20px !important;
+margin: 80px auto 80px auto !important;
+left: auto !important;
+transform: none !important;
+max-width: 100% !important;
+width: auto !important;
+text-align: left !important;
+}
+.s15-text {
+text-align: center !important;
+color: #fff !important;
+left: 50% !important;
+transform: translateX(-50%) !important;
+}
+
+.frame.s3-frame, .frame.s8-frame, .frame.s12-frame, .frame.s15-frame, .frame.sMapA-frame {
+left: 0 !important;
+right: 0 !important;
+}
+
+body, html {
+overscroll-behavior: auto;
+}
+
+.frame[style*="opacity:0"],
+.frame[style*="opacity: 0"] {
+pointer-events: none !important;
+}
+}
+
 </style>
 </head>
 <body>
-<main class="story">
-  <div class="pin">
-    <header class="hero" id="hero">
-      <div id="col">
-        <div id="head">
-          <h1>Gardenicity</h1>
-          <p>Gardenicity marks 100 years of Patrick Geddes’ master plan for Tel Aviv.</p>
-        </div>
-        <ol id="links">
-          <li><a href="https://gardenicity.net/Gardenicity-WDGS-Scrolly/">What Did Geddes See?</a></li>
-          <li><a href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly/">Civic Green</a></li>
-          <li><a href="https://gardenicity.net/Gardenicity-Growth-Scrolly/">TAMA Green Growth</a></li>
-          <li><a href="https://gardenicity.net/HE.html" lang="he" hreflang="he">HE / עב</a></li>
-        </ol>
-      </div>
-    </header>
-    <section class="atlas" id="atlas" aria-label="Interactive maps">
-      <header><h2 id="maptitle">Civic Green TLV</h2></header>
-      <div class="window"><div class="map" id="map"></div>
-        <a id="mapopen" target="_blank" rel="noopener" href="#" title="Open in new window" aria-label="Open this map in a new window"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 4H3.5v12.5H16V12M11.5 3H17v5.500M17 3l-7.500 7.500"/></svg></a>
-        <div class="nomap" id="nomap" hidden><span>The live map can’t load in this window.</span><a target="_blank" rel="noopener" href="#">Open the map</a></div></div>
-      <div class="tabs" role="group" aria-label="Choose a map"><button type="button" data-m="civic" aria-pressed="true">Civic Green TLV</button><button type="button" data-m="risk" aria-pressed="false">Trees at risk TLV</button></div>
-    </section>
-    <!-- TREE PHOTOS: listed in TREES below -->
-    <ul class="grid" id="grid"></ul>
-    <div class="photo" id="photo"><img src="assets/hero-modigliani.webp" alt="Date palm and street trees on Amedeo Modigliani Street, Tel Aviv"><span id="plabel"></span></div>
-  </div>
-  <div class="track" id="track"></div>
-</main>
 
-<!-- 5. THE THREE STORIES -->
-<section class="stories" aria-label="Stories">
-  <article>
-    <h2><a href="https://gardenicity.net/Gardenicity-WDGS-Scrolly/">What Did Geddes See?</a></h2>
-    <p>Jaffa’s orange grove culture, mission-driven agricultural farms, Hachsharat HaYishuv’s enabling approach to land development, emerging infrastructure, and post-1918 influenza-era urban planning shaped Geddes’ seminal approach to the interdependence of natural and built systems.</p>
-    <a class="pic" href="https://gardenicity.net/Gardenicity-WDGS-Scrolly/" tabindex="-1" aria-hidden="true"><img src="assets/stories/geddes.webp" width="900" height="900" loading="lazy" alt="Aerial photograph from 1917: fields, dunes and the coast where Tel Aviv would grow"></a>
-  </article>
-  <article>
-    <h2><a href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly/">Civic Green</a></h2>
-    <p>Geddes interrelated the leaf, the lot, the garden, the building, the street, the boulevard, and the park.<br>This multilayered plan shaped Tel Aviv’s growth and its Civic Green culture, where shared public and private green spaces seeded everyday leafy urban life.</p>
-    <a class="pic" href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly/" tabindex="-1" aria-hidden="true"><img src="assets/stories/civic-green.webp" width="900" height="900" loading="lazy" alt="Large trees closing over Gordon Street, Tel Aviv"></a>
-  </article>
-  <article>
-    <h2><a href="https://gardenicity.net/Gardenicity-Growth-Scrolly/">TAMA Green Growth</a></h2>
-    <p>TAMA 38/2 urban renewal is uprooting Tel Aviv’s Civic Green, tree by tree, exposing risks to its ecological resilience and sustainable future.<br>Expanding building footprints, underground parking, and the loss of treed yards are eroding the living canopy, streetscape, and everyday leafy life.</p>
-    <a class="pic" href="https://gardenicity.net/Gardenicity-Growth-Scrolly/" tabindex="-1" aria-hidden="true"><img src="assets/stories/growth.webp" width="900" height="900" loading="lazy" alt="Crane truck working in front of new white apartment buildings"></a>
-  </article>
-</section>
+<div class="hero-fixed" id="hero">
+<div class="hero-bg" aria-hidden="true"></div>
+<div class="hero-media" id="hero-media">
+<div class="col" id="hero-col">
+<h1 class="hero-title" id="hero-title">
+<span class="line">Gardenicity</span>
+<span class="line">Growth</span>
+</h1>
+<nav class="hero-links" id="hero-links" aria-label="Primary">
+<a href="https://gardenicity.net/Gardenicity-WDGS-Scrolly/">What Did Geddes See?</a>
+<a href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly/">Civic Green</a>
+<a href="https://gardenicity.net/Gardenicity-Growth-Scrolly/">Growth</a>
+<span class="dead-link">Sustenance</span>
+<span class="dead-link">Leafy SDGs</span>
+<a href="https://gardenicity.net/Gardenicity-Growth-Scrolly-HE/" lang="he" hreflang="he">HE / עב</a>
+</nav>
+</div>
+</div>
+</div>
 
-<!-- 6. CIVIC GREEN PLATFORM: background changes from pale to green with the scroll -->
-<section class="platform" id="platform">
-  <h2>Civic Green Platform</h2>
-  <p class="ask">How can new forms of public-private <span style="white-space:nowrap">give-and-take</span> create the next generation of Civic Green?</p>
-  <p class="lead">The Civic Green Platform takes Geddes’ legacy as both a starting point and a challenge: to identify, envision, and project new public-private opportunities and investments that catalyze participatory, green, regenerative urban transformation.</p>
-  <div class="cols">
-    <div>
-      <h3>Civic Green Knowledge</h3>
-      <p>Civic Green sits between disciplines and owners; no single body holds its knowledge. Gardenicity is building a dedicated, open body of Civic Green knowledge:</p>
-      <p><b>Approach:</b> A shared Civic Green framework and terminology connecting land use, ecology, programming, design, stakeholders, communities, and timeframes.</p>
-      <p><b>Research and mapping:</b> Mapping challenges and opportunities across public and private green spaces to support data-informed discovery.</p>
-      <p><b>Methods and indicators:</b> Tools to assess Civic Green scenarios and measure their potential impact as catalysts for change.</p>
-      <p><b>Demonstration projects:</b> Tested, short-term temporary projects, documented as replicable models.</p>
-      <p><b>Community of practice:</b> Events, training, and a cross-sector network.</p>
-    </div>
-    <div>
-      <h3>Designing Civic Green</h3>
-      <p>The platform combines design thinking, real-world data, and local knowledge. Each round brings together public and private stakeholders and communities to explore a shared Civic Green challenge through a participatory process.</p>
-      <p>Through mapping, ideation, and prototyping, participants develop minimum viable opportunities for public-private give-and-take: ideas that advance green, regenerative, and civic values and can be explored with potential partners.</p>
-      <p>Selected ideas may develop into generative demonstration projects, building practical experience and partnerships that inform Civic Green policy and practice and inspire action in other cities.</p>
-      <p>The platform can combine open calls with multi-month design-thinking programs, capacity building, collaborative sessions, and events, connecting public, private, academic, civic, and environmental partners to advance ideas toward implementation.</p>
-    </div>
-  </div>
-  <footer class="credits">
-    <p>Credits: <a href="https://www.megama.net/project/geddes-tlv/">Megama</a> / Rebecca Sternberg, Keren Avni</p>
-    <p><a href="mailto:info@megama.net,rebecca.sternberg@gmail.com">Contact</a></p>
-  </footer>
-</section>
+<section class="driver" id="driver"></section>
 
+<figure class="frame s1-frame" aria-hidden="true"><img id="s1-img" src="assets/section1.jpg" alt=""></figure>
+<figure class="frame s2-frame" aria-hidden="true"><img id="s2-img" src="assets/section2.jpg" alt=""></figure>
+
+<figure class="frame galA-left-frame" aria-hidden="true">
+<img id="galA-img0" src="assets/gallery-A.jpg" alt="">
+<img id="galA-img1" src="assets/gallery-A1.jpg" alt="">
+<img id="galA-img2" src="assets/gallery-A2.jpg" alt="">
+<img id="galA-img3" src="assets/gallery-A3.jpg" alt="">
+</figure>
+
+<figure class="frame sTAMA-frame" aria-hidden="true"><img id="sTAMA-img" src="assets/tamastreet.jpg" alt=""></figure>
+
+<figure class="frame s3-frame" aria-hidden="true"><img id="s3-img" src="assets/section3.jpg" alt=""></figure>
+<figure class="frame s4-frame" aria-hidden="true"><img id="s4-img" src="assets/section4.jpg" alt=""></figure>
+
+<figure class="frame sMapA-frame" aria-hidden="true" id="mapSection">
+    <div id="mapA-container"></div>
+        <button id="exit-map-button">Exit Map ↓</button>
+</figure>
+<figure class="frame s5-frame" aria-hidden="true"><img id="s5-img" src="assets/section5.jpg" alt=""></figure>
+
+<figure class="frame galB-center-frame" aria-hidden="true">
+<img id="galB-img0" src="assets/gallery-B.jpg" alt="">
+<img id="galB-img1" src="assets/gallery-B1.jpg" alt="">
+<img id="galB-img2" src="assets/gallery-B2.jpg" alt="">
+<img id="galB-img3" src="assets/gallery-B3.jpg" alt="">
+<img id="galB-img4" src="assets/gallery-B4.jpg" alt="">
+</figure>
+
+<figure class="frame s8-frame" aria-hidden="true">
+<img id="s8-img" src="assets/section8.jpg" alt="">
+</figure>
+
+<figure class="frame s9-frame" aria-hidden="true"><img id="s9-img" src="assets/section9.jpg" alt=""></figure>
+
+<figure class="frame galC-left-frame" aria-hidden="true">
+<img id="galC-img0" src="assets/gallery-C.jpg" alt="">
+<img id="galC-img1" src="assets/gallery-C1.jpg" alt="">
+<img id="galC-img2" src="assets/gallery-C2.jpg" alt="">
+<img id="galC-img3" src="assets/gallery-C3.jpg" alt="">
+<img id="galC-img4" src="assets/gallery-C4.jpg" alt="">
+<img id="galC-img5" src="assets/gallery-C5.jpg" alt="">
+</figure>
+
+<figure class="frame s11-frame" aria-hidden="true"><img id="s11-img" src="assets/section11.jpg" alt=""></figure>
+
+<figure class="frame s12-frame" aria-hidden="true">
+<img id="s12-img" src="assets/section12.jpg" alt="">
+</figure>
+
+<figure class="frame s13-frame" aria-hidden="true"><img id="s13-img" src="assets/section13.jpg" alt=""></figure>
+
+<figure class="frame s14-frame" aria-hidden="true"><img id="s14-img" src="assets/section14.jpg" alt=""></figure>
+
+<figure class="frame s15-frame" aria-hidden="true">
+<img id="s15-img" src="assets/section15.jpg" alt="">
+</figure>
+
+<section class="s1-wrap" id="s1-wrap"></section>
+<div class="s1-overlay">
+<div class="s1-rail">
+<div class="s1-text" id="s1-text">
+<p style="color:#777;">Ya’akov Mozer Street, TAMA 38/2 Demolition and Reconstruction, Tel Aviv, 2025.</p>
+<p><strong>TAMA GREEN</strong>: In the first quarter of the 21st century, Tel Aviv–Yafo experienced rapid growth. The city’s population increased from approximately 350,000 residents in 2000 to about 500,000 in 2025, while the metropolitan area expanded from 2.74 million to 4.5 million. The number of daily commuters into the city grew during this period from roughly 250,000 to 300,000.</p>
+<p>Until around 2010, much of the Geddes urban fabric nevertheless remained largely intact. This changed with the implementation of TAMA 38/2 (following Amendment 2) in 2010–2011, which for the first time enabled demolition and reconstruction as a central mechanism for urban renewal.</p>
+<p>In Tel Aviv–Yafo—particularly in Districts 3 and 4, which encompass most of the Geddes Plan, as well as other high-demand areas in the city’s center and north (Districts 1, 2, and 5)—this shift coincided with high land values, sustained housing demand, and extensive stocks of two- to four-story buildings on small to medium-sized parcels.</p>
+<p>These buildings, constructed prior to modern seismic standards, typically lacked elevators, residential “safe” rooms, and underground parking. Under TAMA 38/2, demolition-and-rebuild projects made it economically viable for developers and property owners to add floors and housing units without resorting to high-rise construction, as occurred in other parts of the city.</p>
+<p>From 2012 onward, new municipal District Plans established clearer limits on building height, density, and built form across Tel Aviv–Yafo. Plan TA/5000 projected future urban growth through a range of building typologies (4, 8, 15, and 40+ stories), serving as a tool to manage urban capacity, infrastructure needs, and development rights, while distinguishing areas of controlled density from zones of intensification.</p>
+<p>Together, these planning frameworks laid the groundwork for extensive, developer-driven demolition and reconstruction within the Geddes urban fabric.</p>
+
+</div>
+</div>
+</div>
+
+<section class="s2-wrap" id="s2-wrap"></section>
+<div class="s2-overlay">
+<div class="s2-rail">
+<div class="s2-text" id="s2-text">
+<p><strong>TAMA PLOT</strong>: TAMA 38/2 has reshaped the city not only upward but also downward, through the excavation of underground parking. These subterranean levels often extend several stories deep, forming a continuous concrete slab that frequently fills most or all of the lot’s footprint.</p>
+<p>Only a small infiltration area—typically 15–20 percent of the lot—remains as natural soil. This limited zone of deep soil is the only area capable of sustaining the roots of large canopy trees; above the concrete slabs, meaningful planting is largely impossible.</p>
+<p>As a result, the conditions required to nurture trees have steadily diminished. Whereas roughly 60 percent of plots within the Geddes fabric once consisted of open, natural, deep soil, under TAMA 38/2 demolition and reconstruction only a fraction remains. This soil is usually confined to the sides or rear of the lot and set back from the street frontage.</p>
+<p>What meets the sidewalk instead are raised concrete planters, producing what might be described as “bonsai frontages”: controlled, decorative greenery devoid of large trees capable of supporting walkability, well-being, or even fruit-bearing within the city.</p>
+<p>The removal of a mature tree in TAMA 38/2 projects requires approval under the Forest Ordinance. Applications are submitted by the developer or permit holder to the authorized Forest Officer and include detailed tree inventories specifying location, species, trunk diameter, health, and ecological value, alongside a planning justification for removal—most commonly related to underground excavation, structural foundations, or new building lines.</p>
+<p>Formally, the review process establishes a clear hierarchy: preservation in place, relocation within the lot boundaries, and removal only where no feasible alternative exists.</p>
+</div>
+</div>
+</div>
+
+<section class="galA-left-wrap" id="galA-wrap"></section>
+
+<section class="sTAMA-wrap" id="sTAMA-wrap"></section>
+<div class="sTAMA-overlay">
+<div class="sTAMA-rail">
+<div class="sTAMA-text" id="sTAMA-text">
+<p>In practice, however, full-site underground excavation in TAMA 38/2 projects effectively precludes both preservation and relocation. Excavation depth, basement coverage, and the absence of continuous soil volume render the preservation–relocation–replanting hierarchy largely theoretical.</p>
+<p>As a result, most applications lead to tree removal as part of demolition. A tree compensation fee—often set at approximately 700 NIS per tree—is levied and transferred to the municipality or a designated fund.</p>
+<p>While this mechanism enables project advancement and formal regulatory compliance, it effectively converts a local ecological asset into a limited monetary payment.</p>
+<p>Replacement planting, when undertaken, is not required to occur near the original site and is often implemented in distant locations and neighborhoods. Although compensation may accrue at the citywide level, the local benefits once provided by the removed tree—shade, microclimatic regulation, spatial continuity, and street-level experience—are permanently lost, gradually erasing the interstitial space and green envelope that characterize the Geddes lot.</p>
+<p>The tree-approval mechanism under TAMA 38/2 exposes a structural gap between policy intent and implementation: a declared prioritization of preservation alongside systematic removal in practice, and a reliance on financial compensation that fails to restore trees and foliage at the scale at which they were lost. Street trees located within development fire safety zones or near transformer rooms are typically removed, further reducing sidewalk greenery.</p> 
+<p>TAMA 38/2 thus systematically erodes Tel Aviv’s civic green—tree by tree, lot by lot—as buildings expand, underground parking reduces soil depth, and shaded street gardens give way to ornamental shrubs and polished entrances. TAMA gardens replace the living canopy, and with it, the life among the leaves.</p>   
+</div>
+</div>
+</div>
+   
+<section class="s3-wrap" id="s3-wrap"></section>
+
+<section class="s4-wrap" id="s4-wrap"></section>
+<div class="s4-overlay">
+<div class="s4-rail">
+<div class="s4-text" id="s4-text">
+<p style="color:#777;">Alexander Yanai Street, TAMA 38/2 Lot Clearing, Tel Aviv, 2025.</p>   
+<p><strong>TAMA APARTMENTS</strong>: The residential typologies that emerged under the influence of the Geddes Plan consisted primarily of three- to five-story apartment buildings, typically with three or four units per floor. Each unit was positioned at a corner of the building around a central stairwell—a configuration that ensured optimal penetration of natural light and cross-ventilation for every home.</p>
+<p>These buildings were constructed as standalone structures on individual lots, as paired buildings sharing a common wall across two adjacent lots, or as “Workers’ Housing” (<em>Meonot Ovdim</em>) on consolidated block parcels at the heart of the superblock.</p>
+<p>The apartments were not self-contained; rather, they were embedded within an enveloping greenery experienced from every window.</p>
+<p>Jacarandas, lemon trees, royal poincianas, and more were visible from both the front and rear, accompanied by birdsong and the leafy vitality of the block and the street.</p>
+<p>In this way, the living experience expanded beyond the confines of the apartment into a soft, green “interstitial space” that maintained a daily connection with nature.</p>
+<p>Under TAMA 38/2 (demolition and reconstruction) initiatives within the Geddes fabric, this relationship between the building and the green space on the lot is being inverted.</p>
+<p>While each apartment gains up to 16 square meters and the building footprint increases by approximately 20 percent, the open area designated for planting is effectively halved—dropping from roughly 60 percent of the lot area to only 30 percent.</p>
+<p>Home life is becoming more inward-looking, and windows no longer meet the tree canopy.</p>
+<p>Simultaneously, the spaces between buildings are being transformed. Gaps that once functioned as shared interstitial setbacks are becoming technical zones: underground parking ramps, service passages, fences, retaining walls, and raised planters.</p>
+<p>A bare, exposed urban experience is emerging, adversely affecting local temperatures, acoustics, and the sense of privacy.</p>
+<p>This transformation extends beyond individual lot boundaries. As the Civic Green retreats from the streetfront, replaced by shrubs and small trees, the entire TAMA habitat shifts.</p>
+<p>The leafy continuity of centennial treetops that once spanned blocks and superblocks is being replaced by pruned, decorative landscaping.</p>
+<p>The disappearance of a “room with a green view” fundamentally alters the urban living experience. Moving away from Geddes’ maxim, “by leaves we live,” the TAMA era transforms leafy streets into clusters of manicured entrances, sparse in shade and in the life once found among the leaves.</p>
+
+</div>
+</div>
+</div>
+
+<section class="sMapA-wrap" id="sMapA-wrap"></section>
+
+<section class="s5-wrap" id="s5-wrap"></section>
+<div class="s5-overlay">
+<div class="s5-rail">
+<div class="s5-text" id="s5-text">
+<p style="color:#777; margin-bottom:0.25em;"><strong>Legend</strong></p>
+<p style="color:#777; margin-top:0;">
+<span style="color:#636466; font-weight:700;">┃</span> Parcels / Plots<br>
+<span style="color:#e7bac6;">■</span> Approved Building Permits &amp; Applications (2025)<br>
+<span style="color:#00a95c;">●</span> Existing Trees<br>
+<span style="color:#e61e26;">●</span> Trees at Risk
+</p>
+<p>The <strong>TREES AT RISK</strong> map identifies trees potentially impacted by active building permits and construction projects in 2025. Within each lot, trees directly threatened with removal by the approved development are highlighted in <span style="color:#e61e26;">red</span>.</p>
+<p>The map illustrates the cumulative impact on the city’s Civic Green fabric. These consequences are typically assessed on a per-permit basis rather than as the aggregate, citywide effect of TAMA 38/2 projects.</p>  
+<p><strong>Alexander Yanai: A Green Street Story</strong>. The Rimona Private Cooperative Housing Association on Alexander Yanai Street represents a unique intersection of private ownership and communal management within the historic Geddes Plan.</p>
+<p>Built between 1945 and 1952, the complex was named “Rimona” (a portmanteau of <em>rimon</em>, Hebrew for pomegranate, and Romania) to reflect the origins of its founders: middle-class Jewish professionals who immigrated from Romania.</p>
+<p>The buildings flank Alexander Yanai Street, an intimate residential road within a classic superblock bounded by Nordau Boulevard, Ibn Gabirol, Horkanus, and Yehoshua Bin Nun. By merging two plots, the four-story mirror-image buildings share a common wall—an architectural strategy that unified the street entrance while maximizing airflow and views. Most significantly, this consolidation created expansive communal gardens in both the front and rear.</p>
+<p>The street is defined by a dense tree canopy.</p>
+<p>The most prominent species is the Illawarra flame tree (<i>Brachychiton acerifolius</i>), known for its vibrant red blossoms, alongside veteran Chinese banyans (<i>Ficus microcarpa</i>), Mediterranean cypress, dragon trees, and frangipani.</p>
+<p>At its peak, this 13-dunam green space hosted hundreds of mature trees, creating a continuous, lush canopy that provided shaded, leafy living within the urban block.</p>
+<p>Under current TAMA 38/2 (demolition and reconstruction) plans, this historical cooperative model is being replaced by commercial development. Original buildings are being replaced by six-story buildings, increasing the footprint by 11–20%, while underground parking will occupy 72% of the consolidated plots.</p>
+<p>This excavation causes a critical loss of deep soil, halving the site’s deep-root green space from 56% to just 28%. Consequently, 41 mature trees per lot are at risk under active permits.</p>
+<p>Expert assessments recommend preserving only one tree within plot boundaries; the five others slated for preservation are actually located outside the plot. With no transplanting proposed, the felling of 35 of these 41 trees (85%) per lot has been approved.</p>
+</div>
+</div>
+</div>
+
+<section class="galB-center-wrap" id="galB-wrap"></section>
+
+<section class="s8-wrap" id="s8-wrap"></section>
+
+<section class="s9-wrap" id="s9-wrap"></section>
+<div class="s9-overlay">
+<div class="s9-rail">
+<div class="s9-text" id="s9-text">
+<p style="color:#777;">Concrete Podium Planters for On-Slab Greenery, Ben Saruq Street, Tel Aviv, 2025.</p>   
+<p><strong>TAMA GARDENS</strong>: Shaped by Geddes’ Civic Green vision, approximately 40% of Tel Aviv–Yafo’s trees—around 110,000—grow on private lots. These sites host a mix of deep-rooted trees that stabilize sandy soils and lateral-rooted canopy giants that provide extensive shade. Together, their canopies extend over yards and sidewalks to form a continuous habitat that moderates temperature, supports biodiversity, and enhances urban well-being.</p>
+<p>When a Geddes lot undergoes TAMA 38/2 redevelopment, the entire site is excavated. This process removes the primary sources of functional shade: <i>Ficus</i> and <i>Morus</i> (present in 35% of lots), fruit trees like <i>Citrus</i> and <i>Punica</i> (25%), shade giants such as <i>Poinciana</i> and <i>Jacaranda</i> (10%), and vertical anchors like <i>Cypress</i> and <i>Araucaria</i> (10%). While palms and shrubs are more numerous, they offer negligible canopy value.</p>
+<p>The transformation of a typical 500-square-meter lot is stark. Before redevelopment, four to five mature canopy trees provide roughly 80% shade over unbuilt ground. Afterward, TAMA “podium gardens” typically contain four to five small trees in containers above the parking slab, delivering no more than 20% shade.</p>
+<p>This uprooting disrupts ecological corridors for birds and pollinators. Furthermore, the required replacement species fundamentally change; trees are selected for non-invasive roots, leading to a reliance on ornamental genera like <i>Plumeria</i> and <i>Bauhinia</i>, which provide 70% less shade. Planted in shallow tubs, their roots are confined and canopies stunted—creating permanent “bonsai” versions of once climate-active trees. To simplify maintenance, natural soil and building setbacks are often replaced with hardscaping.</p>
+<p>The net result per TAMA 38/2 lot is a 65% canopy loss, a sharp decline in biodiversity, and diminished deep-soil hydrological function. The replacement gardens offer only ornamental green, largely disconnected from the ecological processes once sustained by the city’s shared civic green.</p>
+</div>
+</div>
+</div>
+
+<section class="galC-left-wrap" id="galC-wrap"></section>
+
+<section class="s11-wrap" id="s11-wrap"></section>
+<div class="s11-overlay">
+<div class="s11-rail">
+<div class="s11-text" id="s11-text">
+<p><strong>CENTENNIAL STRESS TEST</strong>: In March 2020, the COVID-19 pandemic transformed daily life in Tel Aviv–Yafo, mirroring global patterns. As movement was strictly limited—initially to 100 meters, then expanding to one kilometer—the city’s behavior shifted entirely toward home-based, neighborhood living.</p>
+<p>Nearly a century after its inception, Patrick Geddes’ green vision experienced a modern “swan song.” Residents repurposed shared front and back yards, along with rooftops, as communal outdoor recreation spaces. Neighborhood markets emerged in the internal gardens of Geddes superblocks, while boulevard benches served as makeshift workstations or outdoor breakrooms.</p>
+<p>Public spaces and local parks underwent a functional shift. Car-free streets were reclaimed by pedestrians, and restaurants expanded onto sidewalks with outdoor seating. Parks transformed into socially distanced picnic areas for food deliveries, civic plazas hosted essential infrastructure like vaccination tents, and beaches offered a quiet refuge—completing the city’s temporary embrace of its original “Garden City” roots.</p>
+<p>Post-COVID, a confluence of independent events has coalesced into a systemic stress test for Tel Aviv–Yafo at the centennial of the Garden City. The upending of office tower tax revenue models, the disruptive construction of the Green and Purple light rail lines, the redevelopment of Sdeh Dov airport into a developer-driven northern quarter, and the expiration of the TAMA 38 framework have fundamentally challenged the city’s green spatial logic.</p>
+<p>Coupled with a deepening housing affordability crisis and the acute trauma of regional war and missile attacks, these forces represent a radical departure from Geddesian precepts.</p>
+<p>The most immediate physical disruption to the Geddesian fabric is the construction of the Light Rail (LR) network. For a projected decade, public spaces have been reconfigured into management zones and operational sites. Simultaneously, the construction of rail lines on Geddes’ main streets—Ibn Gabirol, Arlozorov, Ben Yehuda, and Allenby—is upending the “neutral” and optimized mixed-use street grid that defined Tel Aviv’s vitality and flow.</p>
+<p><strong>The Green Line &amp; Ibn Gabirol</strong>: The transformation of the Ibn Gabirol axis into a corridor of shuttered stores—an ongoing temporary dormant state intended to last ten years—threatens the survival of the street’s diverse retail ecosystem and its role as the Geddesian arcaded north–south “spine.”</p>
+<p><strong>The Purple Line &amp; One-Way Logic</strong>: Reconfiguring Arlozorov, Ben Yehuda, and Allenby streets into one-way vehicular traffic disrupts the bidirectional flexibility of the Geddes plan. This shifts the functional scope of these streets, prioritizing regional transit throughput over local, multi-directional neighborhood life.</p>
+<p><strong>The Re-sectioning of King George</strong>: Significant changes to King George Street include a dramatic narrowing of the street section and a shift to one-way, slow-moving traffic, further constricting access to shops and circulation.</p>
+<p>While the intent is to heighten pedestrian and micro-mobility while reducing vehicular dependency, the long-term impact on the Geddes grid’s multifunctional continuous circulation remains a profound urban unknown.</p>
+<p style="color:#777;">Purple Line Light Rail Construction, Ben Yehuda and Arlozorov Streets, Tel Aviv, 2025.</p>   
+</div>
+</div>
+</div>
+
+<section class="s12-wrap" id="s12-wrap"></section>
+
+<section class="s13-wrap" id="s13-wrap"></section>
+<div class="s13-overlay">
+<div class="s13-rail">
+<div class="s13-text" id="s13-text">
+<p><strong>UPSCALING BEYOND THE GREEN</strong>: The tower-ification of Tel Aviv, accelerating from the late 1990s to the present, represents a radical departure from the Geddes fabric and its consistent four-to-six-story scale. Within the historic center, vertical breaches occurred primarily on superblocks occupied by single institutions or on unbuilt, disputed, and unparcelled tracts.</p>
+<p>The Lev HaIr Quarter (2004–2005) introduced the “tower and wall” residential model, marking the first erasure of the indeterminate lot-garden-block-street fabric. By occupying an entire superblock, the project evacuated its center to create an oversized interior private open space, flanked by a six-story residential perimeter and a high-rise tower.</p>
+<p>Simultaneously, Rothschild Boulevard transitioned into a high-rise Central Business District—a shift beginning with the Alrov Tower (1999) and culminating in the 2010s with glass icons such as the First International Bank Tower (2010) and Meier on Rothschild (2015).</p>
+<p>This vertical aberration pushed north to the Arlozorov axis on the site of the former Dan bus terminal. There, the completion of Arlozorov 17 (2019) and Arlozorov 10 effectively doubled the site’s density, utilizing an underground parking roof to support a playground that fills the remainder of the superblock.</p>
+<p>The Assuta Tower followed this same model, joining a growing list of towering “exceptions.” Today, this evolution reaches its climax at the city’s administrative core on Ibn Gabirol Street. With the construction of an island of developer-driven towers and the New Municipality/District House on the former Summayl site, the transition is finalized: the Geddes civic green has been superseded.</p>
+<p>In 2019, Sdeh Dov Airport was decommissioned, making way for a northern extension that serves as the developer-driven antithesis to the foundational Garden City.</p>
+</div>
+</div>
+</div>
+
+<section class="s14-wrap" id="s14-wrap"></section>
+<div class="s14-overlay">
+<div class="s14-rail">
+<div class="s14-text" id="s14-text">
+<p>Although planned in the early 2000s as a sustainable ode to Geddes, the district instead consists of a series of single-developer superblocks.</p>
+<p>These massive compounds, averaging 150 by 250 meters (approximately 37,500 m² per “mega-lot”), represent a scaled-up mutation of the tower and wall logic. In this model, a private green space is enclosed by an eight-story residential perimeter and two to four towers, achieving a high net density of roughly 35–50 housing units per dunam under a binary system of green (private vs. public).</p>
+<p>Here, Ibn Gabirol Street expands into a six-lane transportation artery, serving as the central commercial axis intersected by east–west streets that link the superblocks to a new waterfront park and the sea.</p>
+<p>This shift toward large-scale, district-level planning was codified in 2024 when the Tel Aviv Municipality allowed the TAMA 38 framework to expire. It was replaced by the TA/5050 plan (and the broader TA/5500 strategic update), which officially moves away from individual building-level reinforcements in favor of district-wide management of “building stock” metrics—volume, height, and density—largely sidestepping the city’s leafy infrastructure.</p>
+<p>At the close of the Geddes Plan centennial, the focus of development has fundamentally shifted, abandoning Tel Aviv’s green spatial logic and its participatory, civic legacy—a verdant source of resilience that served as the city’s truest asset. In its place, Tel Aviv is adopting a developer-driven concrete district model, where its organic, indeterminate nature is effectively unseeded.</p>
+<p style="color:#777;">Earthworks, Berm, Sdeh Dov, Tel Aviv, 2025.</p>
+
+</div>
+</div>
+</div>
+
+<section class="s15-wrap" id="s15-wrap"></section>
+<div class="s15-overlay">
+<div class="s15-rail">
+<div class="s15-text" id="s15-text">
+<p><strong>Gardenicity</strong> Curation, Design, Writing, Media:<br>
+<a href="https://www.megama.net/project/geddes-tlv/" target="_blank" rel="noopener noreferrer">Megama</a> / Rebecca Sternberg, Keren Avni</p>
+   
+<p><strong>Photo Credits:</strong><br>
+1, 8 – Naama Meishar<br>
+6 – Galit Shiff<br>
+2–5, 7, 9–20 – Rebecca Sternberg, Keren Avni
+</p>
+
+<p><strong>Geddes Quotations:</strong><br>
+<a href="https://www.lieblinghaus.org/_files/ugd/868ac5_181a5d38e90f4dee8b0ebab2f9e2051a.pdf" target="_blank" rel="noopener noreferrer"><em>By Leaves We Live: The Geddes Report and Impressions of a Garden City</em></a>
+</p>
+<p>
+  <a href="https://gardenicity.net/Gardenicity-WDGS-Scrolly/">What Did Geddes See?</a><br>
+  <a href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly/">Civic Green</a><br>
+  <a href="https://gardenicity.net/Gardenicity-Growth-Scrolly/">Growth</a><br>
+  <span class="dead-link">Sustenance</span><br>
+  <span class="dead-link">Leafy SDGs</span><br>
+  <a href="https://gardenicity.net/Gardenicity-Growth-Scrolly-HE/" lang="he" hreflang="he">HE / עב</a>
+</p>
+<p>
+  Supported by <a href="https://pershingsquarephilanthropies.org/" target="_blank" rel="noopener noreferrer">The Pershing Square Foundation</a>
+</p>
+</div>
+</div>
+</div>
+
+<section class="after"></section>
+
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.js"></script>
+<script>
+(function(){
+const root=document.documentElement;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const easeInOutCubic=t=>t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const easePow=(t,p)=>Math.pow(t,p);
+
+/* ---------- HERO ---------- */
+const driver=document.getElementById('driver');
+const heroMedia=document.getElementById('hero-media');
+const heroCol=document.getElementById('hero-col');
+const heroTitle=document.getElementById('hero-title');
+const heroLinks=document.getElementById('hero-links');
+let startShift=0,endShift=0;
+
+function measureHero(){
+const prev=heroCol.style.transform;
+heroCol.style.transform='translateY(0px)';
+const lines=heroTitle.querySelectorAll('.line');
+const third=lines[2]||lines[lines.length-1];
+const thirdRect=third.getBoundingClientRect();
+const lastLinkRect=(heroLinks.lastElementChild||heroLinks).getBoundingClientRect();
+const mediaRect=heroMedia.getBoundingClientRect();
+const mediaBaseline=mediaRect.bottom;
+startShift=mediaBaseline-thirdRect.bottom;
+endShift=mediaBaseline-lastLinkRect.bottom;
+heroCol.style.transform=prev||'';
+root.style.setProperty('--shift',startShift.toFixed(1)+'px');
+}
+
+function progressOf(el){
+const r=el.getBoundingClientRect();
+const vh=window.innerHeight||document.documentElement.clientHeight;
+const total=r.height-vh;
+if(total<=0) return 0;
+return clamp(-r.top/total,0,1);
+}
+
+/* ---------- WRAPS ---------- */
+const s1Wrap=document.getElementById('s1-wrap');
+const s2Wrap=document.getElementById('s2-wrap');
+const galAWrap=document.getElementById('galA-wrap');
+const sTAMAWrap=document.getElementById('sTAMA-wrap'); /* NEW */
+const s3Wrap=document.getElementById('s3-wrap');
+const s4Wrap=document.getElementById('s4-wrap');
+const sMapAWrap=document.getElementById('sMapA-wrap'); /* NEW */
+const s5Wrap=document.getElementById('s5-wrap');
+const galBWrap=document.getElementById('galB-wrap');
+const s8Wrap=document.getElementById('s8-wrap');
+const s9Wrap=document.getElementById('s9-wrap');
+const galCWrap=document.getElementById('galC-wrap');
+const s11Wrap=document.getElementById('s11-wrap');
+const s12Wrap=document.getElementById('s12-wrap');
+const s13Wrap=document.getElementById('s13-wrap');
+const s14Wrap=document.getElementById('s14-wrap');
+const s15Wrap=document.getElementById('s15-wrap');
+
+const s1Text=document.getElementById('s1-text');
+const s2Text=document.getElementById('s2-text');
+const sTAMAText=document.getElementById('sTAMA-text'); /* NEW */
+const s4Text=document.getElementById('s4-text');
+const s5Text=document.getElementById('s5-text');
+const s9Text=document.getElementById('s9-text');
+const s11Text=document.getElementById('s11-text');
+const s13Text=document.getElementById('s13-text');
+const s14Text=document.getElementById('s14-text');
+const s15Text=document.getElementById('s15-text');
+
+let s1StartY=0, s1EndY=0;
+let s2StartY=0, s2EndY=0;
+let sTAMAStartY=0, sTAMAEndY=0; /* NEW */
+let s4StartY=0, s4EndY=0;
+let s5StartY=0, s5EndY=0;
+let s9StartY=0, s9EndY=0;
+let s11StartY=0, s11EndY=0;
+let s13StartY=0, s13EndY=0;
+let s14StartY=0, s14EndY=0;
+let s15StartY=0, s15EndY=0;
+
+function measureS1(){ const vh=window.innerHeight; const h=s1Text.scrollHeight; s1StartY=vh; s1EndY=-h; root.style.setProperty('--s1Y', s1StartY+'px'); }
+function measureS2(){ const vh=window.innerHeight; const h=s2Text.scrollHeight; s2StartY=vh; s2EndY=-h; root.style.setProperty('--s2Y', s2StartY+'px'); }
+function measureSTAMA(){ const vh=window.innerHeight; const h=sTAMAText.scrollHeight; sTAMAStartY=vh; sTAMAEndY=-h; root.style.setProperty('--sTAMAY', sTAMAStartY+'px'); } /* NEW */
+function measureS4(){ const vh=window.innerHeight; const h=s4Text.scrollHeight; s4StartY=vh; s4EndY=-h; root.style.setProperty('--s4Y', s4StartY+'px'); }
+function measureS5(){ const vh=window.innerHeight; const h=s5Text.scrollHeight; s5StartY=vh; s5EndY=-h; root.style.setProperty('--s5Y', s5StartY+'px'); }
+function measureS9(){ const vh=window.innerHeight; const h=s9Text.scrollHeight; s9StartY=vh; s9EndY=-h; root.style.setProperty('--s9Y', s9StartY+'px'); }
+function measureS11(){ const vh=window.innerHeight; const h=s11Text.scrollHeight; s11StartY=vh; s11EndY=-h; root.style.setProperty('--s11Y', s11StartY+'px'); }
+function measureS13(){ const vh=window.innerHeight; const h=s13Text.scrollHeight; s13StartY=vh; s13EndY=-h; root.style.setProperty('--s13Y', s13StartY+'px'); }
+function measureS14(){ const vh=window.innerHeight; const h=s14Text.scrollHeight; s14StartY=vh; s14EndY=-h; root.style.setProperty('--s14Y', s14StartY+'px'); }
+function measureS15(){ const vh=window.innerHeight; const h=s15Text.scrollHeight; s15StartY=vh; s15EndY=-h; root.style.setProperty('--s15Y', s15StartY+'px'); }
+
+/* --- Load gates (first images) --- */
+const galAImg0 = document.getElementById('galA-img0');
+function markGalAReady(){ root.style.setProperty('--galAReady','1'); }
+if (galAImg0 && galAImg0.complete && galAImg0.naturalWidth > 0) markGalAReady();
+else if (galAImg0) galAImg0.addEventListener('load', markGalAReady, { once:true });
+
+const galBImg0 = document.getElementById('galB-img0');
+function markGalBReady(){ root.style.setProperty('--galBReady','1'); }
+if (galBImg0 && galBImg0.complete && galBImg0.naturalWidth > 0) markGalBReady();
+else if (galBImg0) galBImg0.addEventListener('load', markGalBReady, { once:true });
+
+const s8Img = document.getElementById('s8-img');
+function markS8Ready(){ root.style.setProperty('--s8Ready','1'); }
+if (s8Img && s8Img.complete && s8Img.naturalWidth > 0) markS8Ready();
+else if (s8Img) s8Img.addEventListener('load', markS8Ready, { once:true });
+
+const galCImg0 = document.getElementById('galC-img0');
+function markGalCReady(){ root.style.setProperty('--galCReady','1'); }
+if (galCImg0 && galCImg0.complete && galCImg0.naturalWidth > 0) markGalCReady();
+else if (galCImg0) galCImg0.addEventListener('load', markGalCReady, { once:true });
+
+const s12Img = document.getElementById('s12-img');
+function markS12Ready(){ root.style.setProperty('--s12Ready','1'); }
+if (s12Img && s12Img.complete && s12Img.naturalWidth > 0) markS12Ready();
+else if (s12Img) s12Img.addEventListener('load', markS12Ready, { once:true });
+
+/* S15 gate */
+const s15Img = document.getElementById('s15-img');
+function markS15Ready(){ root.style.setProperty('--s15Ready','1'); }
+if (s15Img && s15Img.complete && s15Img.naturalWidth > 0) markS15Ready();
+else if (s15Img) s15Img.addEventListener('load', markS15Ready, { once:true });
+
+
+function update(){
+/* HERO choreography */
+const p=progressOf(driver);
+const pFade=easeInOutCubic(clamp(p/0.60,0,1));
+root.style.setProperty('--titleOpacity',pFade.toFixed(3));
+const pSlide=clamp((p-0.60)/0.40,0,1);
+const shift=startShift+(endShift-startShift)*pSlide;
+root.style.setProperty('--shift',shift.toFixed(1)+'px');
+root.style.setProperty('--linksOpacity',pSlide.toFixed(3));
+
+/* Progress */
+const s1=progressOf(s1Wrap);
+const s2=progressOf(s2Wrap);
+const galA=progressOf(galAWrap);
+const sTAMA=progressOf(sTAMAWrap); /* NEW */
+const s3=progressOf(s3Wrap);
+const s4=progressOf(s4Wrap);
+const sMapA=progressOf(sMapAWrap); /* NEW */
+const s5=progressOf(s5Wrap);
+const galB=progressOf(galBWrap);
+const s8=progressOf(s8Wrap);
+const s9=progressOf(s9Wrap);
+const galC=progressOf(galCWrap);
+const s11=progressOf(s11Wrap);
+const s12=progressOf(s12Wrap);
+const s13=progressOf(s13Wrap);
+const s14=progressOf(s14Wrap);
+const s15=progressOf(s15Wrap);
+
+root.style.setProperty('--s1',s1.toFixed(3));
+root.style.setProperty('--s2',s2.toFixed(3));
+root.style.setProperty('--galA',galA.toFixed(3));
+root.style.setProperty('--sTAMA',sTAMA.toFixed(3)); /* NEW */
+root.style.setProperty('--s3',s3.toFixed(3));
+root.style.setProperty('--s4',s4.toFixed(3));
+root.style.setProperty('--sMapA',sMapA.toFixed(3)); /* NEW */
+root.style.setProperty('--s5',s5.toFixed(3));
+root.style.setProperty('--galB',galB.toFixed(3));
+root.style.setProperty('--s8',s8.toFixed(3));
+root.style.setProperty('--s9',s9.toFixed(3));
+root.style.setProperty('--galC',galC.toFixed(3));
+root.style.setProperty('--s11',s11.toFixed(3));
+root.style.setProperty('--s12',s12.toFixed(3));
+root.style.setProperty('--s13',s13.toFixed(3));
+root.style.setProperty('--s14',s14.toFixed(3));
+root.style.setProperty('--s15',s15.toFixed(3));
+
+/* Overlays & hero */
+root.style.setProperty('--s1Overlay',(s1>0 && s1<1)?1:0);
+root.style.setProperty('--s2Overlay',(s2>0 && s2<1)?1:0);
+root.style.setProperty('--sTAMAOverlay',(sTAMA>0 && sTAMA<1)?1:0); /* NEW */
+root.style.setProperty('--s4Overlay',(s4>0 && s4<1)?1:0);
+root.style.setProperty('--s5Overlay',(s5>0 && s5<1)?1:0);
+root.style.setProperty('--s9Overlay',(s9>0 && s9<1)?1:0);
+root.style.setProperty('--s11Overlay',(s11>0 && s11<1)?1:0);
+root.style.setProperty('--s13Overlay',(s13>0 && s13<1)?1:0);
+root.style.setProperty('--s14Overlay',(s14>0 && s14<1)?1:0);
+root.style.setProperty('--s15Overlay',(s15>0 && s15<1)?1:0);
+
+root.style.setProperty('--heroAlpha',(1-s1).toFixed(3));
+root.style.setProperty('--heroBlur',(s1*0.8).toFixed(3));
+
+/* Text sweeps (consistent curves) */
+const E=0.8;
+const s1Raw=clamp((s1-0.75)/0.25,0,1); root.style.setProperty('--s1Y', (s1StartY +(s1EndY -s1StartY )*easePow(s1Raw,E))+'px');
+const s2Raw=clamp((s2-0.25)/0.75,0,1); root.style.setProperty('--s2Y', (s2StartY +(s2EndY -s2StartY )*easePow(s2Raw,E))+'px');
+const sTAMARaw=clamp((sTAMA-0.25)/0.75,0,1); root.style.setProperty('--sTAMAY', (sTAMAStartY +(sTAMAEndY -sTAMAStartY )*easePow(sTAMARaw,E))+'px'); /* NEW */
+const s4Raw=clamp((s4-0.75)/0.25,0,1); root.style.setProperty('--s4Y', (s4StartY +(s4EndY -s4StartY )*easePow(s4Raw,E))+'px');
+const s5Raw=clamp((s5-0.25)/0.75,0,1); root.style.setProperty('--s5Y', (s5StartY +(s5EndY -s5StartY )*easePow(s5Raw,E))+'px');
+const s9Raw=clamp((s9-0.75)/0.25,0,1); root.style.setProperty('--s9Y', (s9StartY +(s9EndY -s9StartY )*easePow(s9Raw,E))+'px');
+const s11Raw=clamp((s11-0.75)/0.25,0,1); root.style.setProperty('--s11Y',(s11StartY+(s11EndY-s11StartY)*easePow(s11Raw,E))+'px');
+const s13Raw=clamp((s13-0.75)/0.25,0,1); root.style.setProperty('--s13Y',(s13StartY+(s13EndY-s13StartY)*easePow(s13Raw,E))+'px');
+const s14Raw=clamp((s14-0.25)/0.75,0,1); root.style.setProperty('--s14Y',(s14StartY+(s14EndY-s14StartY)*easePow(s14Raw,E))+'px');
+
+/* S15 timing */
+const s15Raw=clamp((s15-0.25)/0.75,0,1);
+root.style.setProperty('--s15Y',(s15StartY+(s15EndY-s15StartY)*easePow(s15Raw,E))+'px');
+
+/* End zooms (full-bleed S3, S8, S12, S15) */
+const s3ZoomRaw = clamp((s3 - 0.82) / 0.18, 0, 1); root.style.setProperty('--s3Scale', (1 + 0.08 * easeInOutCubic(s3ZoomRaw)).toFixed(3));
+/* MapA: Scale calculation removed per user request */
+const s8ZoomRaw = clamp((s8 - 0.82) / 0.18, 0, 1); root.style.setProperty('--s8Scale', (1 + 0.08 * easeInOutCubic(s8ZoomRaw)).toFixed(3));
+const s12ZoomRaw = clamp((s12 - 0.82) / 0.18, 0, 1);root.style.setProperty('--s12Scale', (1 + 0.08 * easeInOutCubic(s12ZoomRaw)).toFixed(3));
+const s15ZoomRaw = clamp((s15 - 0.82) / 0.18, 0, 1);root.style.setProperty('--s15Scale', (1 + 0.08 * easeInOutCubic(s15ZoomRaw)).toFixed(3));
+
+/* ===== Crossfades (standardized) ===== */
+const FADE_FRAC = 0.35;
+const LEAD_FRAC = 0.15;
+
+/* S1 → S2 */
+const s1In = clamp(s1/FADE_FRAC, 0, 1);
+const textBottomS1 = (parseFloat(getComputedStyle(root).getPropertyValue('--s1Y'))||0) + s1Text.scrollHeight;
+const gateS1S2 = (textBottomS1 <= window.innerHeight * LEAD_FRAC) ? 1 : 0;
+const x12 = clamp(s2/FADE_FRAC, 0, 1);
+let s1Alpha = Math.min(gateS1S2 ? (1 - x12) : 1, s1In);
+let s2Alpha = gateS1S2 ? x12 : 0;
+
+/* S2 → gallery-A */
+const textBottomS2 = (parseFloat(getComputedStyle(root).getPropertyValue('--s2Y'))||0) + s2Text.scrollHeight;
+const gateS2A = (textBottomS2 <= window.innerHeight * LEAD_FRAC) || (s2 >= 0.999);
+const x2A = clamp(galA/FADE_FRAC, 0, 1);
+let galAGroup = 0;
+if (gateS2A && getComputedStyle(root).getPropertyValue('--galAReady')==='1') galAGroup = x2A;
+if (gateS2A) s2Alpha = s2Alpha * (1 - x2A);
+
+/* gallery-A → TAMA (MODIFIED) */
+const xATAMA = clamp(sTAMA/FADE_FRAC, 0, 1);
+let sTAMAAlpha = xATAMA;
+const galAOut = (1 - xATAMA);
+
+/* TAMA → S3 (MODIFIED) */
+const xTAMA3 = clamp(s3/FADE_FRAC, 0, 1);
+const s3Alpha = xTAMA3;
+sTAMAAlpha = sTAMAAlpha * (1 - xTAMA3);
+
+/* S3 → S4 */
+const x34 = clamp(s4/FADE_FRAC, 0, 1);
+let s4Alpha = x34;
+const s3AlphaOut = s3Alpha * (1 - x34);
+
+/* S4 → MapA */
+const x4MapA = clamp(sMapA/FADE_FRAC, 0, 1);
+const sMapAAlpha = x4MapA;
+s4Alpha = s4Alpha * (1 - x4MapA);
+
+/* MapA → S5 */
+const xMapA5 = clamp(s5/FADE_FRAC, 0, 1);
+let s5Alpha = xMapA5;
+const sMapAAlphaOut = sMapAAlpha * (1 - xMapA5);
+
+/* S5 → gallery-B */
+const textBottomS5 = (parseFloat(getComputedStyle(root).getPropertyValue('--s5Y'))||0) + s5Text.scrollHeight;
+const gateS5B = (textBottomS5 <= window.innerHeight * LEAD_FRAC) || (s5 >= 0.999);
+const x5B = clamp(galB/FADE_FRAC, 0, 1);
+let galBGroup = 0;
+if (gateS5B && getComputedStyle(root).getPropertyValue('--galBReady')==='1') galBGroup = x5B;
+if (gateS5B) s5Alpha = s5Alpha * (1 - x5B);
+
+/* gallery-B → S8 (full-bleed) */
+const xB8 = clamp(s8/FADE_FRAC, 0, 1);
+const s8Group = (getComputedStyle(root).getPropertyValue('--s8Ready')==='1') ? xB8 : 0;
+const galBOut = (1 - s8Group);
+
+/* S8 → S9 */
+const x89 = clamp(s9/FADE_FRAC, 0, 1);
+let s9Alpha = x89;
+const s8AlphaOut = s8Group * (1 - x89);
+
+/* S9 → gallery-C */
+const textBottomS9 = (parseFloat(getComputedStyle(root).getPropertyValue('--s9Y'))||0) + s9Text.scrollHeight;
+const gateS9C = (textBottomS9 <= window.innerHeight * LEAD_FRAC) || (s9 >= 0.999);
+const x9C = clamp(galC/FADE_FRAC, 0, 1);
+let galCGroup = 0;
+if (gateS9C && getComputedStyle(root).getPropertyValue('--galCReady')==='1') galCGroup = x9C;
+if (gateS9C) s9Alpha = s9Alpha * (1 - x9C);
+
+/* gallery-C → S11 */
+const xC11 = clamp(s11/FADE_FRAC, 0, 1);
+let s11Alpha = xC11;
+const galCOut = (1 - xC11);
+
+/* S11 → S12 (full-bleed, load-gated) */
+const x11_12 = clamp(s12/FADE_FRAC, 0, 1);
+const s12Group = (getComputedStyle(root).getPropertyValue('--s12Ready')==='1') ? x11_12 : 0;
+s11Alpha = s11Alpha * ((getComputedStyle(root).getPropertyValue('--s12Ready')==='1') ? (1 - x11_12) : 1);
+
+/* S12 → S13 (full-bleed → framed, like S3→S4) */
+const x12_13 = clamp(s13/FADE_FRAC, 0, 1);
+let s13Alpha = x12_13;
+const s12AlphaOut2 = s12Group * (1 - x12_13);
+
+/* S13 → S14 (like S1→S2) */
+const textBottomS13 = (parseFloat(getComputedStyle(root).getPropertyValue('--s13Y'))||0) + s13Text.scrollHeight;
+const gateS13S14 = (textBottomS13 <= window.innerHeight * LEAD_FRAC) || (s13 >= 0.999);
+const x13_14 = clamp(s14/FADE_FRAC, 0, 1);
+let s14Alpha = gateS13S14 ? x13_14 : 0;
+if (gateS13S14) s13Alpha = s13Alpha * (1 - x13_14);
+
+/* S14 → S15 (full-bleed; load-gated like S11→S12) */
+const x14_15 = clamp(s15/FADE_FRAC, 0, 1);
+const s15Group = (getComputedStyle(root).getPropertyValue('--s15Ready')==='1') ? x14_15 : 0;
+s14Alpha = s14Alpha * ((getComputedStyle(root).getPropertyValue('--s15Ready')==='1') ? (1 - x14_15) : 1);
+
+/* ===== Internal galleries (unchanged) ===== */
+/* gallery-A (4 imgs, stepped crossfade) */
+const INTERNAL_START_A = FADE_FRAC;
+const tA = clamp((galA - INTERNAL_START_A) / (1 - INTERNAL_START_A), 0, 1);
+const A_FADE = 0.22; /* fade segment between images */
+const A_HOLD = (1 - 3*A_FADE) / 4; /* 4 holds, 3 fades -> sums to 1 */
+const step=(t,s,w)=>clamp((t-s)/w,0,1);
+
+let a0=1, a1=0, a2=0, a3=0;
+const TA1=A_HOLD;
+const TA2=TA1 + A_FADE + A_HOLD;
+const TA3=TA2 + A_FADE + A_HOLD;
+
+const g1=step(tA, TA1, A_FADE); a0*= (1 - g1); a1 = Math.max(a1, g1);
+const g2=step(tA, TA2, A_FADE); a1*= (1 - g2); a2 = Math.max(a2, g2);
+const g3=step(tA, TA3, A_FADE); a2*= (1 - g3); a3 = Math.max(a3, g3);
+
+const galAGroup2 = (getComputedStyle(root).getPropertyValue('--galAReady')==='1') ? clamp(galA/FADE_FRAC,0,1) : 0;
+const galAOut2 = (1 - clamp(sTAMA/FADE_FRAC,0,1)); /* MODIFIED: fades out on sTAMA */
+
+root.style.setProperty('--galAImg0Opacity', (a0 * galAGroup2 * galAOut2).toFixed(3));
+root.style.setProperty('--galAImg1Opacity', (a1 * galAGroup2 * galAOut2).toFixed(3));
+root.style.setProperty('--galAImg2Opacity', (a2 * galAGroup2 * galAOut2).toFixed(3));
+root.style.setProperty('--galAImg3Opacity', (a3 * galAGroup2 * galAOut2).toFixed(3));
+
+/* gallery-B (5 imgs, stepped crossfade) */
+const INTERNAL_START_B = FADE_FRAC;
+const tB = clamp(((galB - INTERNAL_START_B) / (1 - INTERNAL_START_B)) * 1.25, 0, 1);
+const B_FADE = 0.22, B_HOLD = (1 - 4*B_FADE)/5 * 1.25;
+const normB = 1/(5*B_HOLD + 4*B_FADE);
+const BF=B_FADE*normB, BH=B_HOLD*normB;
+const TB1=BH, TB2=TB1+BF+BH, TB3=TB2+BF+BH, TB4=TB3+BF+BH;
+
+let b0=1,b1=0,b2=0,b3=0,b4=0;
+const h=(t,s,w)=>clamp((t-s)/w,0,1);
+
+const gB1=h(tB, TB1, BF); b0*= (1 - gB1); b1 = Math.max(b1, gB1);
+const gB2=h(tB, TB2, BF); b1*= (1 - gB2); b2 = Math.max(b2, gB2);
+const gB3=h(tB, TB3, BF); b2*= (1 - gB3); b3 = Math.max(b3, gB3);
+const gB4=h(tB, TB4, BF); b3*= (1 - gB4); b4 = Math.max(b4, gB4);
+
+const galBGroup2 = (getComputedStyle(root).getPropertyValue('--galBReady')==='1') ? clamp(galB/FADE_FRAC,0,1) : 0;
+const galBOut2 = (1 - clamp(s8/FADE_FRAC,0,1));
+
+root.style.setProperty('--galBImg0Opacity', (b0 * galBGroup2 * galBOut2).toFixed(3));
+root.style.setProperty('--galBImg1Opacity', (b1 * galBGroup2 * galBOut2).toFixed(3));
+root.style.setProperty('--galBImg2Opacity', (b2 * galBGroup2 * galBOut2).toFixed(3));
+root.style.setProperty('--galBImg3Opacity', (b3 * galBGroup2 * galBOut2).toFixed(3));
+root.style.setProperty('--galBImg4Opacity', (b4 * galBGroup2 * galBOut2).toFixed(3));
+
+/* gallery-C (now 6 imgs, stepped crossfade) */
+const INTERNAL_START_C = FADE_FRAC;
+const tC = clamp(((galC - INTERNAL_START_C) / (1 - INTERNAL_START_C)) * 1.5, 0, 1);
+const C_FADE = 0.22, C_HOLD = (1 - 5*C_FADE)/6 * 1.25; /* match style of B */
+const normC = 1/(6*C_HOLD + 5*C_FADE);
+const CF=C_FADE*normC, CH=C_HOLD*normC;
+const TC1=CH, TC2=TC1+CF+CH, TC3=TC2+CF+CH, TC4=TC3+CF+CH, TC5=TC4+CF+CH;
+
+let c0=1,c1=0,c2=0,c3=0,c4=0,c5=0;
+const stepC=(t,s,w)=>clamp((t-s)/w,0,1);
+
+const gC1=stepC(tC, TC1, CF); c0*= (1 - gC1); c1 = Math.max(c1, gC1);
+const gC2=stepC(tC, TC2, CF); c1*= (1 - gC2); c2 = Math.max(c2, gC2);
+const gC3=stepC(tC, TC3, CF); c2*= (1 - gC3); c3 = Math.max(c3, gC3);
+const gC4=stepC(tC, TC4, CF); c3*= (1 - gC4); c4 = Math.max(c4, gC4);
+const gC5=stepC(tC, TC5, CF); c4*= (1 - gC5); c5 = Math.max(c5, gC5);
+
+const galCGroup2 = (getComputedStyle(root).getPropertyValue('--galCReady')==='1') ? clamp(galC/FADE_FRAC,0,1) : 0;
+const galCOut2 = (1 - clamp(s11/FADE_FRAC,0,1));
+
+root.style.setProperty('--galCImg0Opacity', (c0 * galCGroup2 * galCOut2).toFixed(3));
+root.style.setProperty('--galCImg1Opacity', (c1 * galCGroup2 * galCOut2).toFixed(3));
+root.style.setProperty('--galCImg2Opacity', (c2 * galCGroup2 * galCOut2).toFixed(3));
+root.style.setProperty('--galCImg3Opacity', (c3 * galCGroup2 * galCOut2).toFixed(3));
+root.style.setProperty('--galCImg4Opacity', (c4 * galCGroup2 * galCOut2).toFixed(3));
+root.style.setProperty('--galCImg5Opacity', (c5 * galCGroup2 * galCOut2).toFixed(3));
+
+/* ===== Apply section frame opacities ===== */
+root.style.setProperty('--s1ImgOpacity', s1Alpha.toFixed(3));
+root.style.setProperty('--s2ImgOpacity', s2Alpha.toFixed(3));
+root.style.setProperty('--sTAMAImgOpacity', sTAMAAlpha.toFixed(3)); /* NEW */
+root.style.setProperty('--s3ImgOpacity', s3AlphaOut.toFixed(3));
+root.style.setProperty('--s4ImgOpacity', s4Alpha.toFixed(3));
+root.style.setProperty('--sMapAImgOpacity', sMapAAlphaOut.toFixed(3)); /* NEW */
+root.style.setProperty('--s5ImgOpacity', s5Alpha.toFixed(3));
+root.style.setProperty('--s8ImgOpacity', s8AlphaOut.toFixed(3));
+root.style.setProperty('--s9ImgOpacity', s9Alpha.toFixed(3));
+root.style.setProperty('--s11ImgOpacity', s11Alpha.toFixed(3));
+root.style.setProperty('--s12ImgOpacity', s12AlphaOut2.toFixed(3));
+root.style.setProperty('--s13ImgOpacity', s13Alpha.toFixed(3));
+root.style.setProperty('--s14ImgOpacity', s14Alpha.toFixed(3));
+root.style.setProperty('--s15ImgOpacity', s15Group.toFixed(3));
+}
+
+async function init() {
+  if (document.fonts && document.fonts.ready) {
+    try { await document.fonts.ready; } catch (e) {}
+  }
+  measureHero();
+  measureS1(); measureS2(); measureSTAMA(); measureS4(); measureS5(); measureS9(); measureS11(); measureS13(); measureS14(); measureS15();
+
+  addEventListener('load',  ()=> {
+    measureHero(); measureS1(); measureS2(); measureSTAMA(); measureS4(); measureS5();
+    measureS9(); measureS11(); measureS13(); measureS14(); measureS15();
+    update();
+  }, { once:true });
+
+  addEventListener('resize', ()=> {
+    measureHero(); measureS1(); measureS2(); measureSTAMA(); measureS4(); measureS5();
+    measureS9(); measureS11(); measureS13(); measureS14(); measureS15();
+    update();
+  });
+
+  addEventListener('scroll', update, { passive:true });
+  update();
+}
+init();
+})();
+</script>
 
 <script>
-/* One line per sentence, one [ ] per paragraph */
-const TEXT=[
- ['Patrick Geddes visited Palestine in 1919, 1920, and 1925, when he was commissioned to design Tel Aviv’s first General Town Planning Scheme.',
-  'He envisioned a resilient, adaptive, green spatial plan integrating gardens, civic institutions, and public-private infrastructure, laying the foundations for a modern Garden City in the sand.'],
- ['Inspired by biological systems, Geddes’ town planning scheme fostered generative, serendipitous public-private investment, shaping everyday leafy life in Tel Aviv for over a century.',
-  'Approximately 60% of the city’s green spaces are in the public realm, while 40% are located in private lots.',
-  '‘Civic Green’ is the most enduring legacy of Geddes’ Tel Aviv: a living, multilayered, non-deterministic green framework woven into the city’s spatial, ecological, and social fabric.'],
- ['Today, with half a million residents and some 300,000 daily commuters, this legacy is under growing pressure.',
-  'Scaled-up development, infrastructure expansion, climate change, demographic shifts, social and economic disparities, and ongoing regional conflict are reshaping city life.',
-  'These pressures expose new vulnerabilities in the city’s reciprocal green infrastructure and challenge its verdant foundations.']
-];
-const $=id=>document.getElementById(id),clamp=v=>Math.min(1,Math.max(0,v));
-const easeInOutCubic=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-const pin=document.querySelector('.pin'),hero=$('hero'),grid=$('grid');
+/* ---------------------------------------------------- */
+/* ADDED: EXPLICIT EXIT BUTTON LOGIC */
+/* ---------------------------------------------------- */
+function handleExitClickSimple() {
+    if (!map) return;
+    const nextSectionElement = document.getElementById('s5-wrap'); // Target S5
 
-/* text: one step per sentence, one sentence on screen at a time */
-TEXT.forEach(par=>par.forEach((s,i)=>{
-  const p=document.createElement('p'),b=document.createElement('span');
-  p.className='step'+(i===par.length-1?(par===TEXT[0]?' grow':''):'');b.textContent=s;
-  p.append(b);$('track').append(p);
-}));
-const collectAt=document.createElement('div');collectAt.className='collect';$('track').append(collectAt);
-const growAt=document.querySelectorAll('.step')[TEXT[0].length]; // squares grow before paragraph 2
-
-/* TREES: photo number, description for screen readers, and optional text on the square ('' = none).
-   Photos are assets/trees/01.webp to 24.webp */
-const TREES=[
-  ['Date palm and street trees',''],
-  ['Excavator on the rubble of a demolished building',''],
-  ['Footpath under an arch of trees',''],
-  ['Row of street trees behind parked cars',''],
-  ['Trees leaning over a quiet street',''],
-  ['Rubble behind a construction fence',''],
-  ['Ficus with aerial roots beside a street',''],
-  ['Pale tree trunks in a small garden',''],
-  ['Trees in front of a fenced-off building',''],
-  ['Tall tree in front of an apartment building',''],
-  ['Rubble of a demolished building beside a street',''],
-  ['Street lined with trees and hedges',''],
-  ['Large branching tree against an apartment building',''],
-  ['Cleared building plot',''],
-  ['Man walking between construction fences',''],
-  ['Concrete apartment buildings under construction',''],
-  ['Dense planted garden with a wooden fence',''],
-  ['Cyclist under a canopy of street trees',''],
-  ['Woman walking on a tree-shaded pavement',''],
-  ['Trees and a conifer in front of white buildings',''],
-  ['Ficus with many trunks seen from below',''],
-  ['Road under a bright green canopy',''],
-  ['Bare tree in front of a building under construction',''],
-  ['Tree-lined street with parked cars','']
-];
-const cells=TREES.map(([alt,text],i)=>{
-  const li=document.createElement('li');li.textContent=text;li.setAttribute('role','img');li.setAttribute('aria-label',alt);
-  if(text) li.classList.add('named');
-  li.style.backgroundImage=`url(assets/trees/${String(i+1).padStart(2,'0')}.webp)`;
-  grid.append(li);return li;
-});
-$('plabel').textContent=TREES[0][1];$('plabel').hidden=!TREES[0][1];
-let from,to,mini,map,size,startShift=0;
-function measure(){
-  const W=pin.clientWidth,H=pin.clientHeight,ph=W<=600,gap=ph?7:10;
-  // the 24 grid decides the one square size used for both 6 and 24
-  const cols=ph?4:W<1000?6:8,rows=24/cols;
-  size=Math.min(180,(W-(ph?32:48)-gap*(cols-1))/cols,(H-(ph?60:70)-gap*(rows-1))/rows);
-  const at=(c,n)=>i=>({x:(W-c*size-(c-1)*gap)/2+(i%c)*(size+gap),y:(H-n*size-(n-1)*gap)/2+Math.floor(i/c)*(size+gap)});
-  from=at(3,2);to=at(cols,rows);
-  cells.forEach(c=>{c.style.width=c.style.height=size+'px'});
-  // map window: 1100 wide, 16:9 (smaller on low screens, same shape); 106 = title + buttons; trees collapse into its top left corner
-  const aw=ph?W-32:Math.min(W-48,1100,(H-48-106)*16/9),ah=ph?Math.min(H-28,640):aw*9/16+106,ax=(W-aw)/2,ay=(H-ah)/2;
-  const head=ph?42:46,m=ph?14:20;
-  mini=()=>({x:ax+12,y:ay+head+12,size:m});
-  const at$=$('atlas');at$.style.cssText+=`;left:${ax}px;top:${ay}px;width:${aw}px;height:${ah}px`;
-  at$.style.setProperty('--head',head+'px');
-  if(map) map.resize();
-  document.documentElement.style.setProperty('--under',ay+6+'px'); // empty space below the map block
-  // title starts near the bottom of the screen, as on the story pages, and rises to the centre
-  startShift=(H-(ph?40:96))-((H-$('col').offsetHeight)/2+$('head').offsetHeight);
-  ask();
-}
-/* OPENING: green with title > full-screen photo > shrinks into Tree 1 while the text already scrolls.
-   Each pair is [start, end] in screens scrolled; text = where the running text begins (vh) */
-const V={photoIn:[1.2,1.85],shrink:[2.05,2.95],bg:[1.87,2.03],trees:2.87,text:315};
-document.documentElement.style.setProperty('--start',V.text+'vh');
-const between=(v,[a,b])=>clamp((v-a)/(b-a));
-/* TIMING. s = screens scrolled, g = progress of 6 -> 24 (0 to 1) */
-let s=null,g=null,c=0,turn=0,last=0,running=false;
-/* BACKGROUND: [screens scrolled, colour]. Add a line to add a colour or an in-between tone */
-const background=()=>[
-  [V.bg[0],'#00a95c'],
-  [V.bg[1],'#eaeeec']
-];
-const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-const mix=(from,to,k)=>{const p=rgb(from),q=rgb(to);return `rgb(${p.map((n,j)=>Math.round(n+(q[j]-n)*k))})`};
-function colourAt(v){
-  const BACKGROUND=background();
-  let i=0;while(i<BACKGROUND.length-1&&v>BACKGROUND[i+1][0]) i++;
-  const [a,c]=BACKGROUND[i],[b,d]=BACKGROUND[Math.min(i+1,BACKGROUND.length-1)];
-  const k=b>a?clamp((v-a)/(b-a)):0,p=rgb(c),q=rgb(d);
-  return `rgb(${p.map((n,j)=>Math.round(n+(q[j]-n)*k))})`;
-}
-const lastPic=document.querySelector('.stories article:last-child img');
-const goal=()=>[scrollY/innerHeight,clamp((2.2-growAt.getBoundingClientRect().top/innerHeight)/1.3),
-  clamp((1-collectAt.getBoundingClientRect().top/innerHeight)/1.2),
-  clamp(-lastPic.getBoundingClientRect().bottom/innerHeight/.25)]; // turn = pale to green, starts once the three story images have left the screen; c = trees gathering, 0 to 1
-// each tree shrinks into the corner of the map and disappears there, one after another; scrolling up rebuilds the grid
-const flown=i=>easeInOutCubic(clamp((c-i*.017)/.4));
-const left=i=>1-clamp((flown(i)-.86)/.13); // visibility on arrival
-function gather(i,x,y){const e=flown(i),m=mini(i);return `translate(${x+(m.x-x)*e}px,${y+(m.y-y)*e}px) scale(${1+(m.size/size-1)*e})`}
-function paint(){
-  // 1. title stands at the bottom from the start, rises with the scroll; links fade in
-  const up=clamp(s/.65),rise=up*(2-up),lk=clamp((s-.35)/.3);
-  const gone=clamp((s-.9)/.45); // then fades out in place
-  $('col').style.transform=`translateY(${startShift*(1-rise)}px)`;
-  $('links').style.opacity=lk;$('links').style.pointerEvents=lk>.5?'':'none';
-  // 2. background colour follows the scroll
-  pin.style.backgroundColor=colourAt(s);
-  hero.style.opacity=1-gone;hero.style.filter=gone?`blur(${gone*8}px)`:'';hero.style.visibility=gone===1?'hidden':'visible';
-  // 3. two rows slide apart sideways, the lower one rises into line, then new trees join
-  const mx=easeInOutCubic(clamp(g/.34)),my1=easeInOutCubic(clamp(g/.34)),my2=easeInOutCubic(clamp((g-.2)/.32));
-  cells.forEach((el,i)=>{
-    if(i<6){
-      const a=from(i),b=to(i),my=i<3?my1:my2;
-      el.style.transform=gather(i,a.x+(b.x-a.x)*mx,a.y+(b.y-a.y)*my);
-      el.style.opacity=clamp((s-V.trees-i*.045)/.2)*left(i);
-      if(!i) el.style.visibility='hidden'; // the photo stands in for Tree 1
-    }else{
-      const b=to(i),v=easeInOutCubic(clamp((g-.52-(i-6)*.0215)/.11));
-      el.style.transform=gather(i,b.x,b.y+(1-v)*size*.35);el.style.opacity=v*left(i);
+    // 1. Disable ALL map controls (explicitly releases the scroll lock)
+    map.scrollZoom.disable();
+    map.dragPan.disable();
+    map.doubleClickZoom.disable();
+    map.touchZoomRotate.disable();
+    map.getCanvas().style.cursor = ''; // Reset cursor
+    
+    // 2. Force scroll down to the next section (S5)
+    if (nextSectionElement) {
+        window.scrollTo({
+            top: nextSectionElement.offsetTop,
+            behavior: 'smooth'
+        });
+        
+        // 3. Safety: Remove 'active' class from map frame
+        // This ensures the implicit scroll listeners don't re-engage the map.
+        if (mapFrame) {
+            mapFrame.classList.remove('active');
+        }
+        // Hide the button immediately on click
+        if (exitButton) {
+            exitButton.classList.remove('visible');
+        }
     }
-  });
-  // 4. photo: full screen <-> the place of Tree 1
-  const W=pin.clientWidth,H=pin.clientHeight,k=easeInOutCubic(between(s,V.shrink)),a=from(0),b=to(0);
-  const X=a.x+(b.x-a.x)*mx,Y=a.y+(b.y-a.y)*my1,ph=$('photo');
-  ph.style.transform=`translate(${X*k}px,${Y*k}px)`;
-  ph.style.width=W+(size-W)*k+'px';ph.style.height=H+(size-H)*k+'px';
-  ph.firstElementChild.style.transform=`scale(${1+.6*k})`;
-  ph.style.opacity=easeInOutCubic(between(s,V.photoIn))*left(0);
-  if(c>0){const e=flown(0),m=mini(0),z=size+(m.size-size)*e; // Tree 1 gathers with the others
-    ph.style.transform=`translate(${X+(m.x-X)*e}px,${Y+(m.y-Y)*e}px)`;ph.style.width=ph.style.height=z+'px'}
-  $('plabel').style.opacity=clamp((k-.92)/.08)*(c>0?0:1);
-  // 5. map window opens as the trees leave
-  const o=easeInOutCubic(clamp((c-.5)/.4)),A=$('atlas');
-  A.style.opacity=o;A.style.visibility=o>.02?'visible':'hidden';
-  if(g>.9) startMap();
-  // 6. page background: pale to green
-  document.documentElement.style.backgroundColor=mix('#eaeeec','#00a95c',turn);
-  $('platform').classList.toggle('green',turn>.6); // text switches from black to white
 }
-function tick(now){ // follow the scroll smoothly
-  const dt=Math.max(0,Math.min(50,now-last)),k=1-Math.exp(-dt/110),[ts,tg,tc,tt]=goal();last=now;
-  if(s===null){s=ts;g=tg;c=tc;turn=tt}
-  s+=(ts-s)*k;g+=(tg-g)*k;c+=(tc-c)*k;turn+=(tt-turn)*(1-Math.exp(-dt/420)); /* 420 = how slowly the green follows; higher is slower */
-  if(Math.abs(ts-s)<.0008&&Math.abs(tg-g)<.0008&&Math.abs(tc-c)<.0008&&Math.abs(tt-turn)<.0008){s=ts;g=tg;c=tc;turn=tt;running=false}
-  paint();if(running) requestAnimationFrame(tick);
+
+mapboxgl.accessToken = 'pk.eyJ1Ijoia2F2bmkiLCJhIjoiY2s5YjBqNGY1MGV4aTNobnk0amJncWZweCJ9.gZK_r9CYmb6ZN_mZVmgjNg';
+
+const MAP_START_CENTER = [34.770081, 32.079031]; // Lon, Lat
+const MAP_START_ZOOM = 15.99;
+
+const mapFrame = document.querySelector('.sMapA-frame');
+const mapContainer = document.getElementById('mapA-container');
+const exitButton = document.getElementById('exit-map-button'); // NEW: Get button
+const mapSection = document.querySelector('#sMapA-wrap');
+
+// Initialize the Mapbox GL JS Map
+const map = new mapboxgl.Map({
+    container: 'mapA-container', // HTML element ID
+    style: 'mapbox://styles/kavni/cmd3iy6e600em01s9duln4zpp', // Your Style URL
+    center: MAP_START_CENTER,
+    zoom: MAP_START_ZOOM,
+    interactive: false // Start non-interactive
+});
+
+// Disable interaction methods initially
+map.on('load', () => {
+    map.scrollZoom.disable();
+    map.dragPan.disable();
+    map.doubleClickZoom.disable();
+    map.touchZoomRotate.disable();
+});
+
+
+if (exitButton) {
+    exitButton.addEventListener('click', handleExitClickSimple);
 }
-function ask(){if(!running){running=true;last=performance.now();requestAnimationFrame(tick)}}
-addEventListener('scroll',ask,{passive:true});addEventListener('resize',measure);
-$('links').addEventListener('focusin',()=>{const y=innerHeight*.75;if(scrollY<y-20) scrollTo(0,y)});
-/* MAPS: the same two Mapbox styles and starting points as the full-screen map pages */
-const MAPS={
-  civic:{title:'Civic Green TLV',url:'https://gardenicity.net/Civic-Green-Map/',style:'mapbox://styles/kavni/cmhkpt4uz00et01pjheur1zc1',center:[34.778726,32.07811],zoom:15.15},
-  risk:{title:'Trees at risk TLV',url:'https://gardenicity.net/Trees_At_Risk/',style:'mapbox://styles/kavni/cmd3iy6e600em01s9duln4zpp',center:[34.7818,32.0853],zoom:15}
-};
-let current='civic',asked=false,moved=false;
-function noMap(){$('nomap').hidden=false}
-function startMap(){ // loads once, shortly before the map is needed
-  if(asked) return;asked=true;
-  const css=document.createElement('link');css.rel='stylesheet';css.href='https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.css';document.head.append(css);
-  const js=document.createElement('script');js.src='https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.js';js.onerror=noMap;
-  js.onload=()=>{
-    if(!mapboxgl.supported()) return noMap();
-    mapboxgl.accessToken='pk.eyJ1Ijoia2F2bmkiLCJhIjoiY2s5YjBqNGY1MGV4aTNobnk0amJncWZweCJ9.gZK_r9CYmb6ZN_mZVmgjNg';const {style,center,zoom}=MAPS[current];
-    try{map=new mapboxgl.Map({container:'map',style,center,zoom,minZoom:10,maxZoom:20,cooperativeGestures:true})}catch(e){return noMap()}
-    map.addControl(new mapboxgl.NavigationControl({visualizePitch:true}),'top-right');
-    let ok=false;map.on('style.load',()=>{ok=true;$('nomap').hidden=true});map.on('error',()=>{if(!ok) noMap()});
-    map.on('movestart',e=>{if(e.originalEvent) moved=true});
-  };
-  document.head.append(js);
+
+function toggleMapPointer() {
+    if (!mapFrame || !mapSection) return;
+
+    // Visibility check (same logic as used in the main JS)
+    const rect = mapSection.getBoundingClientRect();
+    const visible = rect.top < window.innerHeight * 0.8 && rect.bottom > window.innerHeight * 0.2;
+
+    if (visible) {
+        mapFrame.classList.add('active');
+        // Show button (via class 'visible' on the button itself)
+        if(exitButton) exitButton.classList.add('visible');
+
+        // Enable map interactions when visible
+        map.scrollZoom.enable();
+        map.dragPan.enable();
+        map.doubleClickZoom.enable();
+        map.touchZoomRotate.enable();
+    } else {
+        mapFrame.classList.remove('active');
+        
+        // Hide button
+        if(exitButton) exitButton.classList.remove('visible');
+
+        // Disable map interactions when hidden, releasing the scroll lock
+        map.scrollZoom.disable();
+        map.dragPan.disable();
+        map.doubleClickZoom.disable();
+        map.touchZoomRotate.disable();
+    }
 }
-function showMap(id){
-  current=id;const m=MAPS[id];$('maptitle').textContent=m.title;$('mapopen').href=m.url;$('nomap').querySelector('a').href=m.url;
-  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===id));
-  if(map){map.setStyle(m.style);if(!moved) map.jumpTo({center:m.center,zoom:m.zoom})} // keeps the reader's place once they have moved the map
-}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showMap(b.dataset.m));showMap('civic');
-measure();document.fonts.ready.then(measure);
+
+// === HANDOVER FIX ===
+// The core fix: when the mouse leaves the map container, we immediately disable scrollZoom
+// This means the next scroll wheel input will control the main page, not the map.
+mapContainer.addEventListener('mouseleave', () => {
+    if (map) {
+        map.scrollZoom.disable();
+    }
+});
+// When the mouse enters, if the map section is visible, we re-enable scrollZoom
+mapContainer.addEventListener('mouseenter', () => {
+    const rect = mapSection.getBoundingClientRect();
+    const visible = rect.top < window.innerHeight * 0.8 && rect.bottom > window.innerHeight * 0.2;
+    if (map && visible) {
+        map.scrollZoom.enable();
+    }
+});
+
+
+// Add listeners for the main scrollytelling control
+window.addEventListener('scroll', toggleMapPointer, { passive: true });
+window.addEventListener('resize', toggleMapPointer);
+
+// Initial call to set the correct state
+toggleMapPointer();
 </script>
+
 </body>
 </html>
