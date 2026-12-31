@@ -1,1054 +1,372 @@
 <!doctype html>
-<html lang="he" dir="rtl" data-baseline="stable-2025-10-01__rails-460px__galC-6-only">
+<html lang="he" dir="rtl">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>גרדניסיטי — צמיחה</title>
-<link href="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.css" rel="stylesheet" />
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>גרדניסיטי</title>
+<meta name="description" content="גרדניסיטי מציינת 100 שנה לתוכנית האב של פטריק גדס לתל אביב.">
+<meta name="theme-color" content="#00a95c">
 <style>
+@font-face{font-family:"Liebling Pro";font-weight:400;font-display:swap;src:url("assets/fonts/LieblingProRegular.woff2") format("woff2")}
+@font-face{font-family:"Liebling Pro";font-weight:700;font-display:swap;src:url("assets/fonts/LieblingProBold.woff2") format("woff2")}
+*{box-sizing:border-box}
+html{background:#eaeeec}
+html,body{margin:0;color:#111;font-family:"Liebling Pro",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+h1,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
 
-/* ==========================================================
-LIEBLING PRO — FULL FONT FAMILY (ALL WEIGHTS)
-Internal family name confirmed: "Liebling Pro"
-========================================================== */
-@font-face {
-font-family: "Liebling Pro";
-src: url("assets/fonts/LieblingProThin.woff2") format("woff2"),
-url("assets/fonts/LieblingProThin.woff") format("woff");
-font-weight: 100;
-font-style: normal;
-font-display: swap;
-}
-@font-face {
-font-family: "Liebling Pro";
-src: url("assets/fonts/LieblingProLight.woff2") format("woff2"),
-url("assets/fonts/LieblingProLight.woff") format("woff");
-font-weight: 300;
-font-style: normal;
-font-display: swap;
-}
-@font-face {
-font-family: "Liebling Pro";
-src: url("assets/fonts/LieblingProRegular.woff2") format("woff2"),
-url("assets/fonts/LieblingProRegular.woff") format("woff");
-font-weight: 400;
-font-style: normal;
-font-display: swap;
-}
-@font-face {
-font-family: "Liebling Pro";
-src: url("assets/fonts/LieblingProMedium.woff2") format("woff2"),
-url("assets/fonts/LieblingProMedium.woff") format("woff");
-font-weight: 500;
-font-style: normal;
-font-display: swap;
-}
-@font-face {
-font-family: "Liebling Pro";
-src: url("assets/fonts/LieblingProBold.woff2") format("woff2"),
-url("assets/fonts/LieblingProBold.woff") format("woff");
-font-weight: 700;
-font-style: normal;
-font-display: swap;
-}
-@font-face {
-font-family: "Liebling Pro";
-src: url("assets/fonts/LieblingProExtraBold.woff2") format("woff2"),
-url("assets/fonts/LieblingProExtraBold.woff") format("woff");
-font-weight: 800;
-font-style: normal;
-font-display: swap;
-}
-@font-face {
-font-family: "Liebling Pro";
-src: url("assets/fonts/LieblingProBlack.woff2") format("woff2"),
-url("assets/fonts/LieblingProBlack.woff") format("woff");
-font-weight: 900;
-font-style: normal;
-font-display: swap;
-}
+.story{position:relative}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center;background:#00a95c}
 
-/* FORCE LIEBLING PRO SITEWIDE */
-* {
-font-family: "Liebling Pro", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif !important;
-}
+/* 1. GREEN OPENING: same type sizes as the story pages (title 100/100, links 24/30) */
+.hero{position:absolute;inset:0;z-index:2;color:#fff;display:grid;place-items:center;padding:0 24px;text-align:center}
+.hero h1{font-weight:400;font-size:min(100px,15.5vw);line-height:1}
+.hero p{font-size:24px;line-height:30px;margin:24px auto 0;max-width:22em;text-wrap:balance}
+.hero ol{margin-top:48px;display:grid;gap:10px;font-size:24px;line-height:30px}
+.hero a{color:#fff;text-decoration:none}
+.hero a:hover,.hero a:focus-visible{text-decoration:underline;text-underline-offset:.28em;text-decoration-thickness:2px}
+.hero a:focus-visible{outline:2px solid #fff;outline-offset:6px}
 
-/* Section running text → Liebling Pro Light (300) (S15 remains regular) */
-.s1-text p,
-.s2-text p,
-.s4-text p,
-.s5-text p,
-.s9-text p,
-.s11-text p,
-.s13-text p,
-.s14-text p,
-.sTAMA-text p {
-    font-weight: 300 !important;
-}
+/* 2. TREE SQUARES: 6, then 24. Positions are set in layout() below */
+.grid{position:absolute;inset:0}
+.grid li{position:absolute;left:0;top:0;background:#b9c8bf center/cover;color:#fff;display:flex;align-items:flex-end;padding:8px 10px;font-size:15px;line-height:1.2;overflow:hidden;will-change:transform,opacity;transform-origin:0 0}
 
-/* Rail running text → Liebling Pro Light (300) + tuned line-height */
-.sRail-left p,
-.sRail-right p,
-.sRail-text p {
-font-weight: 300 !important;
-line-height: 1.35 !important;
-}
+/* HERO PHOTO: full screen, then shrinks into Tree 1 and stays with it */
+.photo{position:absolute;z-index:1;left:0;top:0;overflow:hidden;color:#fff;font-size:15px;line-height:1.2}
+.photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:25% 45%;transform-origin:20% 26%}
+.grid .named{text-shadow:0 1px 6px #000}
+.photo span[hidden]{display:none}
+.photo span{position:absolute;inset:auto 0 0;padding:34px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.6))}
 
-/* ===== Base (RTL MODIFICATIONS) ===== */
-html, body {
-margin: 0;
-padding: 0;
-height: 100%;
-background: #eaeeec;
-color: #fff;
-font-family: "Liebling Pro", "Acumin Pro", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-/* RTL GLOBAL SETTINGS */
-text-align: right;
-direction: rtl;
-}
+/* 3. TEXT RUNNING OVER THE SQUARES */
+.track{position:relative;z-index:1;pointer-events:none;margin-top:-100vh;margin-top:-100svh;padding-top:var(--start,315vh)}
+.step{width:min(578px,100vw - 56px);margin:0 auto 105vh;font-size:22px;line-height:34px}
+.step span{background:rgba(234,238,236,.95);padding:4px 8px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.step.grow{margin-bottom:235vh} /* room for the squares to move */
+.collect{height:165vh} /* scroll room: trees gather in the corner, map opens, short hold */
 
-:root{
-/* HERO */
---shift:0px; --titleOpacity:0; --linksOpacity:0; --heroAlpha:1; --heroBlur:0;
-/* S1 */
---s1:0; --s1Overlay:0; --s1Y:0px; --s1ImgOpacity:0;
-/* S2 */
---s2:0; --s2Overlay:0; --s2Y:0px; --s2ImgOpacity:0;
-/* gallery-A-Left */
---galA:0;
---galAImg0Opacity:0; --galAImg1Opacity:0; --galAImg2Opacity:0; --galAImg3Opacity:0;
---galAReady:0;
-/* NEW: TAMA (Like S2) */
---sTAMA:0; --sTAMAOverlay:0; --sTAMAY:0px; --sTAMAImgOpacity:0;
-/* S3 (full bleed) */
---s3:0; --s3ImgOpacity:0; --s3Scale:1;
-/* S4 */
---s4:0; --s4Overlay:0; --s4Y:0px; --s4ImgOpacity:0;
-/* NEW MAP SECTION */
---sMapA:0; --sMapAImgOpacity:0; /* --sMapAScale removed */
-/* S5 */
---s5:0; --s5Overlay:0; --s5Y:0px; --s5ImgOpacity:0;
-/* gallery-B-Center */
---galB:0;
---galBImg0Opacity:0; --galBImg1Opacity:0; --galBImg2Opacity:0; --galBImg3Opacity:0; --galBImg4Opacity:0;
---galBReady:0;
-/* S8 (full bleed) */
---s8:0; --s8ImgOpacity:0; --s8Scale:1; --s8Ready:0;
-/* S9 */
---s9:0; --s9Overlay:0; --s9Y:0px; --s9ImgOpacity:0;
-/* gallery-C-Right (media left, no text) */
---galC:0;
---galCImg0Opacity:0; --galCImg1Opacity:0; --galCImg2Opacity:0; --galCImg3Opacity:0; --galCImg4Opacity:0; --galCImg5Opacity:0;
---galCReady:0;
-/* S11 (left text / right image) */
---s11:0; --s11Overlay:0; --s11Y:0px; --s11ImgOpacity:0;
-/* S12 (full bleed) */
---s12:0; --s12ImgOpacity:0; --s12Scale:1; --s12Ready:0;
-/* S13 (like S1) */
---s13:0; --s13Overlay:0; --s13Y:0px; --s13ImgOpacity:0;
-/* S14 (like S2) */
---s14:0; --s14Overlay:0; --s14Y:0px; --s14ImgOpacity:0;
-/* S15 (full bleed + centered overlay) */
---s15:0; --s15Overlay:0; --s15Y:0px; --s15ImgOpacity:0; --s15Scale:1; --s15Ready:0;
-}
+/* 4. MAP WINDOW */
+.grid,.photo{pointer-events:none}
+.atlas{position:absolute;display:flex;flex-direction:column;visibility:hidden;opacity:0}
+.atlas header{display:flex;align-items:center;gap:16px;height:var(--head)}
+.atlas h2{margin:0;font-weight:600;font-size:20px;line-height:28px}
+.nomap a{color:#111;text-underline-offset:.25em}
+/* open-in-new-window icon sits on the map, zoom buttons below it */
+#mapopen{position:absolute;z-index:3;top:10px;left:10px;width:40px;height:40px;display:grid;place-items:center;background:#fff;color:#111;border-radius:4px;box-shadow:0 0 0 2px rgba(0,0,0,.1)}
+#mapopen:hover{background:#111;color:#fff}
+.window .mapboxgl-ctrl-top-left{top:50px}
+.window .mapboxgl-ctrl-top-left button{width:40px;height:40px}
+.window{position:relative;flex:1;min-height:0;background:#dce4df;overflow:hidden}
+.window .map{direction:ltr;position:absolute;inset:0;width:100%;height:100%}
+.nomap{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;font-size:20px;line-height:1.45}
+.nomap a{margin:12px auto 0;text-align:center}
+.nomap[hidden]{display:none}
+.window .mapboxgl-touch-pan-blocker{direction:rtl}
+.window .mapboxgl-scroll-zoom-blocker{display:none} /* no dark message when scrolling over the map */
+.stories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto;gap:0 40px;width:min(100% - 48px,1200px);margin:0 auto;padding:0}
+.stories{position:relative;z-index:1;margin-top:calc(110px - var(--under,0px))} /* 110px from the map block to the titles, same as from the images to Civic Green Platform */
+.stories article{display:grid;grid-template-rows:subgrid;grid-row:span 3} /* keeps the three images level */
+.stories h2{margin:0 0 10px;font-weight:600;font-size:20px;line-height:28px}
+.stories a{color:#111;text-decoration:none;transition:color .2s}
+.stories a:focus-visible,.stories article:has(a:hover) h2 a{color:#00a86b}
+.stories a:focus-visible{outline:3px solid #00a95c;outline-offset:4px}
+.stories p{font-weight:400;font-size:18px;line-height:26px;margin:0 0 26px;text-wrap:pretty}
+.stories img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+@media(max-width:900px){.stories{display:block;width:min(100% - 32px,560px);margin-top:calc(80px - var(--under,0px));padding:0}.stories article{display:block}.stories article+article{margin-top:64px}}
+.platform{color:#111;transition:color .5s;width:min(100% - 48px,1200px);min-height:125vh;display:flex;flex-direction:column;margin:0 auto;padding:110px 0 48px} /* text turns from black to white with the background, see section 6 in paint() */
+.platform h2,.platform .ask{margin:0;font-weight:600;font-size:20px;line-height:28px} /* same as the story titles */
+.platform.green{color:#fff}
+.platform .ask{text-wrap:pretty}
+.platform .lead{font-size:18px;line-height:26px;margin:10px 0 0}
+.platform>:not(.credits){width:calc((100% - 80px)/3*2 + 40px);margin-left:auto;margin-right:auto} /* two thirds, centred under the three columns */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:56px}
+.cols h3{margin:0 0 10px;font-weight:600;font-size:20px;line-height:28px}
+.cols p{font-weight:400;font-size:18px;line-height:26px;margin:0 0 16px;text-wrap:pretty}
+.cols b{font-weight:700}
+.credits{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 40px;margin-top:auto;padding-top:80px;font-weight:400;font-size:18px;line-height:26px}
+.credits a{color:inherit;text-underline-offset:.2em}
+.credits a:hover{text-decoration-thickness:2px}
+.credits a:focus-visible{outline:2px solid;outline-offset:4px}
+@media(max-width:900px){.platform{width:calc(100% - 32px);padding:80px 0 48px}.platform>:not(.credits){width:100%}.cols{display:block;margin-top:56px}.cols div+div{margin-top:52px}.credits{padding-top:64px}}
+.tabs{display:flex;justify-content:center;gap:10px;padding:14px 0 6px}
+.tabs button{font:700 16px/1 "Liebling Pro",sans-serif;padding:12px 15px;border:0;border-radius:4px;background:#fff;color:#111;box-shadow:0 2px 4px rgba(0,0,0,.3);cursor:pointer;transition:background-color .2s} /* as the Exit Map button */
+.tabs button:hover{color:var(--on)}
+.tabs button[aria-pressed=true]{background:var(--on);color:#fff}
+[data-m=civic]{--on:#00a86b}
+[data-m=risk]{--on:#c9331f}
+.atlas :focus-visible{outline:3px solid #00a95c;outline-offset:3px}
 
-/* ===== HERO (RTL FLIPPED) ===== */
-.hero-fixed{
-position:fixed; inset:0; z-index:3;
-opacity:var(--heroAlpha);
-filter:blur(calc(var(--heroBlur)*10px));
-pointer-events:auto; will-change:opacity,filter;
-}
-.hero-bg{
-position:absolute; inset:0;
-background:url("assets/hero1growth.jpg") center/cover no-repeat;
-opacity:0; animation:heroIn 900ms ease-out forwards; pointer-events:none;
-}
-@keyframes heroIn{ from{opacity:0} to{opacity:1} }
-.hero-media{
-/* RTL: Swapped Left/Right constraints */
-position:absolute; top:96px; bottom:96px;
-right:96px; /* Was left */
-left:82px; /* Was right */
-display:flex; align-items:flex-end; justify-content:flex-start; overflow:hidden;
-}
-.col{ position:relative; max-width:700px; transform:translateY(var(--shift)); will-change:transform; }
-.hero-title{ margin:0 0 24px 0; font-weight:400; font-size:100px; line-height:100px; opacity:var(--titleOpacity); }
-.hero-title .line{ display:block; }
-.hero-links{ display:flex; flex-direction:column; gap:10px; font-size:24px; line-height:30px; opacity:var(--linksOpacity); }
-.hero-links a{ color:#fff; text-decoration:none; transition:color .2s ease; }
-.hero-links a:hover,.hero-links a:focus-visible{ color:#00A86B; }
-.driver{ height:200vh; }
-
-/* ===== PINNED FRAMES ===== */
-figure.frame { margin: 0; }
-.frame {
-position: fixed;
-z-index: 1;
-pointer-events: none;
-display: flex;
-align-items: center;
-justify-content: center;
-overflow: hidden;
-}
-.frame img {
-width: 100%;
-height: 100%;
-object-fit: contain;
-display: block;
-}
-
-/* === MapA: base state (MODIFIED for GL JS DIV) === */
-.sMapA-frame {
-top: 0;
-right: 0;
-bottom: 0;
-left: 0;
-opacity: var(--sMapAImgOpacity);
-z-index: 4;
-}
-/* FIX: Ensure full-bleed layout in V21 */
-.sMapA-frame {
-position: fixed !important;
-width: 100% !important;
-height: 100% !important;
-inset: 0 !important; /* Equivalent to top/right/bottom/left = 0 */
-}
-/* Mapbox container must also stretch fully */
-#mapA-container {
-width: 100% !important;
-height: 100% !important;
-position: relative;
-}
-/* Exit button stays above everything - RTL: Top Right */
-#exit-map-button {
-position: absolute;
-top: 20px;
-right: 20px; /* Was left */
-z-index: 200 !important;
-}
-
-/* === Map container (GL JS DIV) === */
-#mapA-container { /* TARGETING THE NEW DIV */
-width: 100%;
-height: 100%;
-position: relative; /* Mapbox needs a defined size */
-/* Starts disabled, JS enables when visible */
-pointer-events: none;
-}
-/* IMPORTANT: Mapbox GL JS map container must have a fixed size */
-.sMapA-frame, #mapA-container {
-width: 100%;
-height: 100%;
-}
-/* === When map active (visible) === */
-.sMapA-frame.active #mapA-container {
-pointer-events: auto;
-z-index: 10 !important;
-}
-/* === Disable map when faded === */
-.sMapA-frame[style*="opacity:0"] {
-pointer-events: none !important;
-}
-
-/* ======================================================
-ADDED: Explicit Exit Button CSS
-Position: Absolute within .sMapA-frame (Top-Right for RTL)
-Visibility: Controlled by parent .active class
-====================================================== */
-#exit-map-button {
-position: absolute; /* Keeps it inside the frame without affecting flow */
-top: 20px;
-right: 20px; /* RTL Position */
-z-index: 100; /* Above the map (z-index 10) */
-background-color: #00A86B; /* Civic Green */
-color: white;
-border: none;
-border-radius: 4px;
-padding: 10px 15px;
-font-size: 16px;
-font-weight: 600;
-line-height: 1;
-text-transform: none;
-cursor: pointer;
-box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-transition: background-color 0.2s ease, opacity 0.3s ease;
-/* Hidden by default */
-opacity: 0;
-pointer-events: none;
-}
-#exit-map-button:hover {
-background-color: #007A50;
-}
-/* Only show when map section is active */
-.sMapA-frame.active #exit-map-button {
-opacity: 1;
-pointer-events: auto;
-}
-
-/* ======================================================
-RTL LAYOUT FLIPS
-General Logic:
-- "Left Rail" (Text) now anchors RIGHT.
-- "Right Image" now anchors LEFT.
-- "Right Rail" (Text) now anchors LEFT.
-- "Left Image" now anchors RIGHT.
-- 96px Margin -> Right
-- 82px Margin -> Left
-====================================================== */
-/* S1 image LEFT (text right) */
-.s1-frame {
-top: 96px;
-bottom: 96px;
-/* RTL Mirror */
-right: calc(96px + 460px + 96px); /* Was left */
-left: 82px; /* Was right */
-opacity: var(--s1ImgOpacity);
-}
-/* S2 image RIGHT (mirror) */
-.s2-frame{
-top:96px; bottom:96px;
-/* RTL Mirror */
-right: 96px; /* Was left */
-left: calc(82px + 96px + 460px); /* Was right */
-opacity: var(--s2ImgOpacity);
-}
-/* gallery-A-Left (media area) -> Now on LEFT in RTL layout?
-Note: LTR desc was "gallery-A-Left (right media area)".
-In RTL, this should be "Left media area" visually.
-*/
-.galA-left-frame{
-top:96px; bottom:96px;
-/* RTL Mirror: Behaves like S1 frame */
-right: calc(96px + 460px + 96px);
-left: 82px;
-display:block;
-}
-.galA-left-frame img{
-position:absolute; inset:0;
-width:100%; height:100%;
-object-fit:contain; object-position:center;
-will-change:opacity;
-}
-#galA-img0{ opacity: var(--galAImg0Opacity); }
-#galA-img1{ opacity: var(--galAImg1Opacity); }
-#galA-img2{ opacity: var(--galAImg2Opacity); }
-#galA-img3{ opacity: var(--galAImg3Opacity); }
-
-/* NEW: TAMA FRAME (Right Image in RTL, matches S2) */
-.sTAMA-frame {
-top: 96px; bottom: 96px;
-right: 96px; /* Was left */
-left: calc(82px + 96px + 460px); /* Was right */
-opacity: var(--sTAMAImgOpacity);
-}
-
-/* S3 full-bleed */
-.s3-frame{ top:0; right:0; bottom:0; left:0; opacity:var(--s3ImgOpacity); }
-.frame.s3-frame>img{
-width:100%; height:100%;
-object-fit:cover !important; object-position:center;
-transform: scale(var(--s3Scale));
-transform-origin: center center;
-will-change: transform;
-}
-
-/* S4 image LEFT (Text Right) */
-.s4-frame{
-top:96px; bottom:96px;
-right: calc(96px + 460px + 96px);
-left: 82px;
-opacity: var(--s4ImgOpacity);
-}
-
-/* MapA full-bleed (MODIFIED FOR GL JS) */
-.sMapA-frame{
-top:0; right:0; bottom:0; left:0;
-opacity:var(--sMapAImgOpacity);
-}
-
-/* S5 image RIGHT (Text Left) */
-.s5-frame{
-top:96px; bottom:96px;
-right: 96px;
-left: calc(82px + 96px + 460px);
-opacity: var(--s5ImgOpacity);
-}
-
-/* gallery-B-Center */
-.galB-center-frame{
-top:96px; bottom:96px; right:96px; left:82px; /* RTL Margin Flip */
-display:block;
-}
-.galB-center-frame img{
-position:absolute; inset:0;
-width:100%; height:100%;
-object-fit:contain; object-position:center;
-will-change:opacity;
-}
-#galB-img0{ opacity: var(--galBImg0Opacity); }
-#galB-img1{ opacity: var(--galBImg1Opacity); }
-#galB-img2{ opacity: var(--galBImg2Opacity); }
-#galB-img3{ opacity: var(--galBImg3Opacity); }
-#galB-img4{ opacity: var(--galBImg4Opacity); }
-
-/* S8 full-bleed */
-.s8-frame{ top:0; right:0; bottom:0; left:0; opacity:var(--s8ImgOpacity); }
-.frame.s8-frame>img{
-width:100%; height:100%;
-object-fit:cover !important; object-position:center;
-transform: scale(var(--s8Scale));
-transform-origin: center center;
-will-change: transform;
-}
-
-/* S9 image LEFT (Text Right) */
-.s9-frame{
-top:96px; bottom:96px;
-right: calc(96px + 460px + 96px);
-left: 82px;
-opacity: var(--s9ImgOpacity);
-}
-
-/* gallery-C-Right (media on RIGHT in RTL, no text) */
-.galC-left-frame{
-top:96px; bottom:96px;
-right: 96px;
-left: calc(82px + 96px + 460px);
-display:block;
-}
-.galC-left-frame img{
-position:absolute; inset:0;
-width:100%; height:100%;
-object-fit:contain; object-position:center;
-will-change:opacity;
-}
-#galC-img0{ opacity: var(--galCImg0Opacity); }
-#galC-img1{ opacity: var(--galCImg1Opacity); }
-#galC-img2{ opacity: var(--galCImg2Opacity); }
-#galC-img3{ opacity: var(--galCImg3Opacity); }
-#galC-img4{ opacity: var(--galCImg4Opacity); }
-#galC-img5{ opacity: var(--galCImg5Opacity); }
-
-/* S11 image LEFT (Text Right) */
-.s11-frame{
-top:96px; bottom:96px;
-right: calc(96px + 460px + 96px);
-left: 82px;
-opacity: var(--s11ImgOpacity);
-}
-
-/* S12 full-bleed */
-.s12-frame{ top:0; right:0; bottom:0; left:0; opacity:var(--s12ImgOpacity); }
-.frame.s12-frame>img{
-width:100%; height:100%;
-object-fit:cover !important; object-position:center;
-transform: scale(var(--s12Scale));
-transform-origin: center center;
-will-change: transform;
-}
-
-/* S13 image LEFT (Text Right) */
-.s13-frame{
-top:96px; bottom:96px;
-right: calc(96px + 460px + 96px);
-left: 82px;
-opacity: var(--s13ImgOpacity);
-}
-
-/* S14 image RIGHT (Text Left) */
-.s14-frame{
-top:96px; bottom:96px;
-right: 96px;
-left: calc(82px + 96px + 460px);
-opacity: var(--s14ImgOpacity);
-}
-
-/* S15 full-bleed */
-.s15-frame{ top:0; right:0; bottom:0; left:0; opacity:var(--s15ImgOpacity); }
-.frame.s15-frame>img{
-width:100%; height:100%;
-object-fit:cover !important; object-position:center;
-transform: scale(var(--s15Scale));
-transform-origin: center center;
-will-change: transform;
-}
-
-/* ===== SECTION DRIVERS ===== */
-.s1-wrap, .s2-wrap, .galA-left-wrap,
-.sTAMA-wrap, /* NEW */
-.s3-wrap, .s4-wrap, .s5-wrap,
-.sMapA-wrap, /* NEW */
-.galB-center-wrap, .s8-wrap, .s9-wrap, .galC-left-wrap, .s11-wrap, .s12-wrap,
-.s13-wrap, .s14-wrap, .s15-wrap{
-position:relative; height:280vh; background:#f8fbf2;
-}
-
-/* ===== TEXT OVERLAYS (rails) ===== */
-.s1-overlay, .s2-overlay, .sTAMA-overlay, .s4-overlay, .s5-overlay, .s9-overlay, .s11-overlay, .s13-overlay, .s14-overlay, .s15-overlay{
-position:fixed; inset:0; z-index:2; pointer-events:none;
-}
-.s1-overlay{ opacity:var(--s1Overlay); }
-.s2-overlay{ opacity:var(--s2Overlay); }
-.sTAMA-overlay{ opacity:var(--sTAMAOverlay); } /* NEW */
-.s4-overlay{ opacity:var(--s4Overlay); }
-.s5-overlay{ opacity:var(--s5Overlay); }
-.s9-overlay{ opacity:var(--s9Overlay); }
-.s11-overlay{ opacity:var(--s11Overlay); }
-.s13-overlay{ opacity:var(--s13Overlay); }
-.s14-overlay{ opacity:var(--s14Overlay); }
-.s15-overlay{ opacity:var(--s15Overlay); }
-
-/* LEFT rails (NOW RIGHT RAILS in RTL) */
-.s1-rail, .s4-rail, .s9-rail, .s11-rail, .s13-rail{
-position:absolute; top:0; bottom:0;
-right:96px; /* Was left */
-width:460px; overflow:hidden;
-}
-/* RIGHT rails (NOW LEFT RAILS in RTL) */
-.s2-rail, .sTAMA-rail, .s5-rail, .s14-rail{
-position:absolute; top:0; bottom:0;
-left:96px; /* Was right */
-width:460px; overflow:hidden;
-}
-
-/* TEXT ALIGNMENT: RIGHT for RTL */
-.s1-text{ transform:translateY(var(--s1Y)); color:#111; }
-.s2-text{ transform:translateY(var(--s2Y)); color:#111; text-align:right; } /* Was left */
-.sTAMA-text{ transform:translateY(var(--sTAMAY)); color:#111; text-align:right; } /* Was left */
-.s4-text{ transform:translateY(var(--s4Y)); color:#111; }
-.s5-text{ transform:translateY(var(--s5Y)); color:#111; text-align:right; } /* Was left */
-.s9-text{ transform:translateY(var(--s9Y)); color:#111; }
-.s11-text{ transform:translateY(var(--s11Y)); color:#111; }
-.s13-text{ transform:translateY(var(--s13Y)); color:#111; }
-.s14-text{ transform:translateY(var(--s14Y)); color:#111; text-align:right; } /* Was left */
-
-/* ===== S15: CENTER COLUMN OVERLAY (centered text) ===== */
-.s15-rail{
-position:absolute; top:0; bottom:0;
-left:50%; transform:translateX(-50%);
-width:700px; max-width:calc(100vw - 96px - 82px);
-overflow:hidden;
-}
-.s15-text{
-transform:translateY(var(--s15Y));
-color:#fff; text-align:center;
-}
-/* 🔑 FORCE CENTERING OF PARAGRAPHS (FIXES HEBREW) */
-.s15-text p{
-text-align:center;
-}  
-.s1-text p, .s2-text p, .sTAMA-text p, .s4-text p, .s5-text p, .s9-text p, .s11-text p, .s13-text p, .s14-text p, .s15-text p{
-margin:0 0 14px 0; font-size:20px; line-height:28px;
-}
-.after{ min-height:120vh; }
-
-/* ===== PATCH: Enable S15 links only in S15 ===== */
-.s15-overlay{
-z-index:3;
-pointer-events:none;
-}
-.s15-overlay[style*="opacity: 1"] {
-pointer-events:auto;
-}
-.s15-text{
-position:relative;
-z-index:4;
-pointer-events:auto;
-}
-.s15-text a{
-color:#fff;
-text-decoration:none;
-transition:color .2s ease;
-position:relative;
-z-index:5;
-}
-.s15-text a:hover,
-.s15-text a:focus-visible{
-color:#00A86B;
-}
-
-/*
-=====================================================
-MOBILE RESPONSIVE (max-width:600px) - DEDICATED MOBILE VIEW
-=====================================================
-*/
-@media (max-width:600px){
-body {
-margin:0;
-padding:0;
-background:#f8fbf2;
-}
-/* ==== HERO (RTL Fixed + 11vw Scale) ==== */
-.hero-media {
-top:20px; bottom:20px; left:20px; right:20px; /* Symmetric */
-}
-.hero-title {
-font-size: 11vw !important; /* UPDATED */
-line-height: 1.05;
-}
-.hero-links {
-font-size:20px;
-line-height:26px;
-}
-/* ==== SECTION WRAPS (No changes) ==== */
-.s1-wrap, .s2-wrap, .sTAMA-wrap, .s4-wrap, .s5-wrap,
-.s9-wrap, .s11-wrap, .s13-wrap, .s14-wrap {
-position:relative;
-min-height:200vh;
-background:#f8fbf2;
-}
-/* ==== SECTION IMAGES (No changes) ==== */
-.s1-frame, .s2-frame, .sTAMA-frame, .s4-frame, .s5-frame,
-.s9-frame, .s11-frame, .s13-frame, .s14-frame {
-position:fixed;
-top:20px; bottom:20px; left:20px; right:20px;
-display:flex;
-align-items:center;
-justify-content:center;
-z-index:1;
-pointer-events:none;
-}
-.s1-frame img, .s2-frame img, .sTAMA-frame img, .s4-frame img, .s5-frame img,
-.s9-frame img, .s11-frame img, .s13-frame img, .s14-frame img {
-width:100%;
-height:auto;
-object-fit:contain;
-display:block;
-}
-/* ==== TEXT OVERLAY (Base Structure & BACKGROUND) ==== */
-.s1-overlay, .s2-overlay, .sTAMA-overlay, .s4-overlay, .s5-overlay,
-.s9-overlay, .s11-overlay, .s13-overlay, .s14-overlay, .s15-overlay {
-position:relative !important;
-opacity:1 !important;
-pointer-events:auto !important;
-transform:none !important;
-padding:0 20px 80px; /* Base padding */
-max-width:100% !important; /* Full width */
-margin:0 auto;
-background:#f8fbf2 !important; /* Base background for S1-S14 */
-z-index:2;
-}
-/* S15 Overlay Overrides */
-.s15-overlay {
-background: transparent !important;
-max-width: 100% !important;
-padding: 80px 20px 80px !important; /* 80px Top/Bottom, 20px Left/Right */
-margin: 0 auto !important;
-position: relative !important;
-z-index: 5 !important;
-}
-/* S15 Rail Structural Reset */
-.s1-rail, .s2-rail, .sTAMA-rail, .s4-rail, .s5-rail,
-.s9-rail, .s11-rail, .s13-rail, .s14-rail, .s15-rail {
-position:relative !important;
-width:100% !important;
-margin:0 !important;
-left:auto !important;
-right:auto !important;
-transform: none !important;
-}
-.s15-rail {
-left: 0 !important;
-right: 0 !important;
-transform: none !important;
-margin: 0 auto !important;
-}
-/* ==== TEXT (Margins & Color) ==== */
-.s1-text, .s2-text, .sTAMA-text, .s4-text, .s5-text,
-.s9-text, .s11-text, .s13-text, .s14-text, .s15-text {
-transform:none !important;
-color:#111;
-text-align:right; /* RTL Fix Preserved */
-font-size:18px;
-line-height:26px;
-margin:80px 0 80px 0;
-}
-/* S15 Text and Link Styling */
-.s15-text {
-color:#fff !important;
-text-align:center !important;
-padding:0 !important;
-margin: 80px auto 80px auto !important;
-max-width: 100% !important;
-width: 100% !important;
-position: relative !important;
-left: 50% !important;
-transform: translateX(-50%) !important;
-}
-/* S15 Link Fixes */
-.s15-text a {
-color:#fff !important;
-text-decoration: none !important;
-transition: color .2s ease;
-display: inline-block !important;
-position: relative !important;
-z-index: 100 !important;
-}
-.s15-text a:hover, .s15-text a:focus, .s15-text a:focus-visible, .s15-text a:active {
-color: #00A86B !important;
-opacity: 1 !important;
-}
-/* ==== GALLERIES & FULL BLEEDS ==== */
-.galA-left-frame, .galB-center-frame, .galC-left-frame {
-left:20px; right:20px;
-}
-.frame.s3-frame, .frame.s8-frame, .frame.s12-frame, .frame.s15-frame, .frame.sMapA-frame {
-left:0; right:0; top:0; bottom:0;
-}
-}
-
-/*
-=====================================================
-TABLET RESPONSIVE (min-width:601px and max-width:1023px)
-=====================================================
-*/
-@media (min-width:601px) and (max-width:1023px) {
-/* Hero Text Scaling (11vw Alignment) */
-.hero-title {
-font-size: clamp(80px, 11vw, 110px) !important; /* UPDATED */
-line-height: 1.05 !important;
-}
-.hero-links {
-font-size: 24px !important;
-line-height: 28px !important;
-}
-/* Structural & Containment Fixes */
-.s1-wrap, .s2-wrap, .sTAMA-wrap, .s4-wrap, .s5-wrap,
-.s9-wrap, .s11-wrap, .s13-wrap, .s14-wrap {
-min-height: 200vh !important;
-background: #f8fbf2 !important;
-}
-.s1-overlay, .s2-overlay, .sTAMA-overlay, .s4-overlay, .s5-overlay,
-.s9-overlay, .s11-overlay, .s13-overlay, .s14-overlay, .s15-overlay {
-max-width: 600px !important;
-padding:0 !important;
-margin:0 auto !important;
-background:#f8fbf2 !important;
-position: relative !important;
-opacity: 1 !important;
-pointer-events: auto !important;
-transform: none !important;
-}
-.s15-overlay {
-background: transparent !important;
-padding: 80px 0 80px 0 !important;
-z-index: 5 !important;
-}
-.s1-frame, .s2-frame, .sTAMA-frame, .s4-frame, .s5-frame,
-.s9-frame, .s11-frame, .s13-frame, .s14-frame {
-position: absolute !important;
-left: 50% !important;
-transform: translateX(-50%) !important;
-width: 600px !important;
-margin: 0 auto !important;
-top: 0 !important; bottom: 0 !important;
-padding: 20px !important;
-}
-.s1-text, .s2-text, .sTAMA-text, .s4-text, .s5-text, .s9-text, .s11-text, .s13-text, .s14-text, .s15-text {
-padding: 0 20px !important;
-margin: 80px auto 80px auto !important;
-left: auto !important;
-transform: none !important;
-max-width: 100% !important;
-width: auto !important;
-text-align: right !important; /* RTL Fix Preserved */
-}
-.s15-text {
-text-align: center !important;
-color: #fff !important;
-left: 50% !important;
-transform: translateX(-50%) !important;
-}
-.frame.s3-frame, .frame.s8-frame, .frame.s12-frame, .frame.s15-frame, .frame.sMapA-frame {
-left: 0 !important;
-right: 0 !important;
-}
-body, html {
-overscroll-behavior: auto;
-}
-.frame[style*="opacity:0"],
-.frame[style*="opacity: 0"] {
-pointer-events: none !important;
-}
-}
-
+@media(max-width:600px){.photo{font-size:13px}.photo span{padding:24px 6px 5px}.grid li{padding:5px 6px;font-size:13px}.step{font-size:20px;line-height:31px}}
 </style>
 </head>
 <body>
+<main class="story">
+  <div class="pin">
+    <header class="hero" id="hero">
+      <div id="col">
+        <div id="head">
+          <h1>גרדניסיטי</h1>
+          <p>גרדניסיטי מציינת 100 שנה לתוכנית האב של פטריק גדס לתל אביב.</p>
+        </div>
+        <ol id="links">
+          <li><a href="https://gardenicity.net/Gardenicity-WDGS-Scrolly-HE/">מה ראה גדס?</a></li>
+          <li><a href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly-HE/">ירוק אזרחי</a></li>
+          <li><a href="https://gardenicity.net/Gardenicity-Growth-Scrolly-HE/">צמיחה: ירוק תמ״א</a></li>
+          <li><a href="https://gardenicity.net/" lang="en" hreflang="en">EN / אנ</a></li>
+        </ol>
+      </div>
+    </header>
+    <section class="atlas" id="atlas" aria-label="מפות אינטראקטיביות">
+      <header><h2 id="maptitle">ירוק אזרחי בת״א</h2></header>
+      <div class="window"><div class="map" id="map"></div>
+        <a id="mapopen" target="_blank" rel="noopener" href="#" title="פתיחה בחלון חדש" aria-label="פתיחת המפה בחלון חדש"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 4H3.5v12.5H16V12M11.5 3H17v5.500M17 3l-7.500 7.500"/></svg></a>
+        <div class="nomap" id="nomap" hidden><span>לא ניתן לטעון את המפה בחלון זה.</span><a target="_blank" rel="noopener" href="#">לפתיחת המפה</a></div></div>
+      <div class="tabs" role="group" aria-label="בחירת מפה"><button type="button" data-m="civic" aria-pressed="true">ירוק אזרחי בת״א</button><button type="button" data-m="risk" aria-pressed="false">עצים בסיכון בת״א</button></div>
+    </section>
+    <!-- TREE PHOTOS: listed in TREES below -->
+    <ul class="grid" id="grid"></ul>
+    <div class="photo" id="photo"><img src="assets/hero-modigliani.webp" alt="דקל תמר ועצי רחוב ברחוב אמדאו מודיליאני, תל אביב"><span id="plabel"></span></div>
+  </div>
+  <div class="track" id="track"></div>
+</main>
 
-<div class="hero-fixed" id="hero">
-<div class="hero-bg" aria-hidden="true"></div>
-<div class="hero-media" id="hero-media">
-<div class="col" id="hero-col">
-<h1 class="hero-title" id="hero-title">
-<span class="line">גרדניסיטי</span>
-<span class="line">צמיחה</span>
-</h1>
-<nav class="hero-links" id="hero-links" aria-label="ניווט ראשי">
-<a href="https://gardenicity.net/Gardenicity-WDGS-Scrolly-HE/">מה ראה גדס?</a>
-<a href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly-HE/">ירוק אזרחי</a>
-<a href="https://gardenicity.net/Gardenicity-Growth-Scrolly-HE/">צמיחה</a>
-<span class="dead-link">הזנה</span>
-<span class="dead-link">יעדים עלעליים</span>
-<a href="https://gardenicity.net/Gardenicity-Growth-Scrolly/" lang="en" hreflang="en">EN / אנ</a>
-</nav>
-</div>
-</div>
-</div>
+<!-- 5. THE THREE STORIES -->
+<section class="stories" aria-label="סיפורים">
+  <article>
+    <h2><a href="https://gardenicity.net/Gardenicity-WDGS-Scrolly-HE/">מה ראה גדס?</a></h2>
+    <p>תרבות הפרדסים של יפו, חוות חקלאיות מיסיונריות, גישתה המאפשרת של הכשרת היישוב לפיתוח הקרקע, תשתיות מתהוות ותמורות בתכנון העירוני בעקבות מגפת השפעת של 1918, כל אלה עיצבו את גישתו פורצת הדרך של גדס לתלות ההדדית בין מערכות טבעיות ובנויות.</p>
+    <a class="pic" href="https://gardenicity.net/Gardenicity-WDGS-Scrolly-HE/" tabindex="-1" aria-hidden="true"><img src="assets/stories/geddes.webp" width="900" height="900" loading="lazy" alt="תצלום אוויר משנת 1917: שדות, חולות וקו החוף שבו תצמח תל אביב"></a>
+  </article>
+  <article>
+    <h2><a href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly-HE/">ירוק אזרחי</a></h2>
+    <p>גדס קשר בין העלה, המגרש, הגינה, הבניין, הרחוב, השדרה והפארק.<br>תוכנית רב־מערכתית זו עיצבה את צמיחתה של תל אביב ואת תרבות הירוק האזרחי שלה, שבה מארג של שטחים ירוקים ציבוריים, פרטיים ומשותפים הצמיח חיי יומיום עירוניים עלעליים.</p>
+    <a class="pic" href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly-HE/" tabindex="-1" aria-hidden="true"><img src="assets/stories/civic-green.webp" width="900" height="900" loading="lazy" alt="עצים גדולים היוצרים חופה מעל רחוב גורדון, תל אביב"></a>
+  </article>
+  <article>
+    <h2><a href="https://gardenicity.net/Gardenicity-Growth-Scrolly-HE/">צמיחה: ירוק תמ״א</a></h2>
+    <p>ההתחדשות העירונית במסגרת תמ״א 38/2 עוקרת את הירוק האזרחי של תל אביב, עץ אחר עץ, וחושפת את הסיכונים לחוסנה האקולוגי ולעתידה כעיר בת־קיימא.<br>התרחבות תכסית הבניינים, הקמת חניונים תת־קרקעיים ואובדן החצרות הנטועות שוחקים את חופת העצים החיה, את נוף הרחוב ואת חיי היומיום העלעליים.</p>
+    <a class="pic" href="https://gardenicity.net/Gardenicity-Growth-Scrolly-HE/" tabindex="-1" aria-hidden="true"><img src="assets/stories/growth.webp" width="900" height="900" loading="lazy" alt="משאית מנוף עובדת מול בנייני מגורים לבנים חדשים"></a>
+  </article>
+</section>
 
-<section class="driver" id="driver"></section>
+<!-- 6. CIVIC GREEN PLATFORM: background changes from pale to green with the scroll -->
+<section class="platform" id="platform">
+  <h2>פלטפורמת הירוק האזרחי</h2>
+  <p class="ask">כיצד יכולות צורות חדשות של תן וקח ציבורי־פרטי להצמיח את הדור הבא של הירוק האזרחי?</p>
+  <p class="lead">פלטפורמת הירוק האזרחי רואה במורשת גדס נקודת מוצא ואתגר כאחד: לזהות, לדמיין ולהתוות הזדמנויות להשקעות ציבוריות־פרטיות חדשות, שיניעו התחדשות עירונית משתפת, ירוקה ומחדשת.</p>
+  <div class="cols">
+    <div>
+      <h3>ידע ירוק אזרחי</h3>
+      <p>הירוק האזרחי מתקיים בתפר שבין דיסציפלינות ובעלויות. אין גוף אחד המרכז את הידע עליו. גרדניסיטי בונה גוף ידע ייעודי ופתוח על הירוק האזרחי:</p>
+      <p><b>גישה:</b> מסגרת מושגית ושפה משותפת לירוק האזרחי, המחברות בין שימושי קרקע, אקולוגיה, פרוגרמה, עיצוב, בעלי עניין, קהילות וממד הזמן.</p>
+      <p><b>מחקר ומיפוי:</b> מיפוי אתגרים והזדמנויות במרחבים ירוקים ציבוריים ופרטיים, כבסיס לגילוי מבוסס נתונים.</p>
+      <p><b>שיטות ומדדים:</b> פיתוח כלים להערכת תרחישים של ירוק אזרחי ולמדידת הפוטנציאל שלהם לחולל שינוי.</p>
+      <p><b>פרויקטים להדגמה:</b> פרויקטים זמניים וקצרי טווח, הנבחנים בשטח ומתועדים כמודלים לשכפול.</p>
+      <p><b>קהילת ידע:</b> אירועים, הכשרות ורשת בין־מגזרית לשיתוף ולפיתוח ידע.</p>
+    </div>
+    <div>
+      <h3>מעצבים ירוק אזרחי</h3>
+      <p>הפלטפורמה משלבת חשיבה עיצובית, נתונים מהשטח וידע מקומי. כל סבב מפגיש בעלי עניין וקהילות מהמגזר הציבורי והפרטי, לבחינת אתגר משותף של ירוק אזרחי בתהליך עיצוב משתף.</p>
+      <p>באמצעות מיפוי, העלאת רעיונות ופיתוח אבות טיפוס, המשתתפים מגבשים הצעות ראשוניות בנות־יישום לתן וקח ציבורי־פרטי, המקדמות ערכים ירוקים, מחדשים ואזרחיים, וניתנות לבחינה עם שותפים פוטנציאליים.</p>
+      <p>רעיונות נבחרים עשויים להתפתח לפרויקטים מחוללים להדגמה, המצמיחים ניסיון מעשי ושותפויות, תורמים לעיצוב המדיניות והפרקטיקה של הירוק האזרחי ומעוררים השראה לפעולה בערים אחרות.</p>
+      <p>הפלטפורמה יכולה לשלב קולות קוראים, תוכניות רב־חודשיות של חשיבה עיצובית, פיתוח יכולות, מפגשים שיתופיים ואירועים. היא מחברת בין שותפים מהמגזר הציבורי והפרטי, מהאקדמיה, מהחברה האזרחית ומארגוני הסביבה, כדי לקדם רעיונות משלב הגיבוש לקראת יישום.</p>
+    </div>
+  </div>
+  <footer class="credits">
+    <p>קרדיטים: <a href="https://www.megama.net/project/geddes-tlv/">Megama</a> / רבקה שטרנברג, קרן אבני</p>
+    <p><a href="mailto:info@megama.net,rebecca.sternberg@gmail.com">יצירת קשר</a></p>
+  </footer>
+</section>
 
-<figure class="frame s1-frame" aria-hidden="true"><img id="s1-img" src="assets/section1.jpg" alt=""></figure>
-<figure class="frame s2-frame" aria-hidden="true"><img id="s2-img" src="assets/section2.jpg" alt=""></figure>
-
-<figure class="frame galA-left-frame" aria-hidden="true">
-<img id="galA-img0" src="assets/gallery-A.jpg" alt="">
-<img id="galA-img1" src="assets/gallery-A1.jpg" alt="">
-<img id="galA-img2" src="assets/gallery-A2.jpg" alt="">
-<img id="galA-img3" src="assets/gallery-A3.jpg" alt="">
-</figure>
-
-<figure class="frame sTAMA-frame" aria-hidden="true"><img id="sTAMA-img" src="assets/tamastreet.jpg" alt=""></figure>
-<figure class="frame s3-frame" aria-hidden="true"><img id="s3-img" src="assets/section3.jpg" alt=""></figure>
-<figure class="frame s4-frame" aria-hidden="true"><img id="s4-img" src="assets/section4.jpg" alt=""></figure>
-
-<figure class="frame sMapA-frame" aria-hidden="true" id="mapSection">
-<div id="mapA-container"></div>
-<button id="exit-map-button">יציאה מהמפה ↓</button>
-</figure>
-
-<figure class="frame s5-frame" aria-hidden="true"><img id="s5-img" src="assets/section5.jpg" alt=""></figure>
-
-<figure class="frame galB-center-frame" aria-hidden="true">
-<img id="galB-img0" src="assets/gallery-B.jpg" alt="">
-<img id="galB-img1" src="assets/gallery-B1.jpg" alt="">
-<img id="galB-img2" src="assets/gallery-B2.jpg" alt="">
-<img id="galB-img3" src="assets/gallery-B3.jpg" alt="">
-<img id="galB-img4" src="assets/gallery-B4.jpg" alt="">
-</figure>
-
-<figure class="frame s8-frame" aria-hidden="true">
-<img id="s8-img" src="assets/section8.jpg" alt="">
-</figure>
-<figure class="frame s9-frame" aria-hidden="true"><img id="s9-img" src="assets/section9.jpg" alt=""></figure>
-
-<figure class="frame galC-left-frame" aria-hidden="true">
-<img id="galC-img0" src="assets/gallery-C.jpg" alt="">
-<img id="galC-img1" src="assets/gallery-C1.jpg" alt="">
-<img id="galC-img2" src="assets/gallery-C2.jpg" alt="">
-<img id="galC-img3" src="assets/gallery-C3.jpg" alt="">
-<img id="galC-img4" src="assets/gallery-C4.jpg" alt="">
-<img id="galC-img5" src="assets/gallery-C5.jpg" alt="">
-</figure>
-
-<figure class="frame s11-frame" aria-hidden="true"><img id="s11-img" src="assets/section11.jpg" alt=""></figure>
-
-<figure class="frame s12-frame" aria-hidden="true">
-<img id="s12-img" src="assets/section12.jpg" alt="">
-</figure>
-<figure class="frame s13-frame" aria-hidden="true"><img id="s13-img" src="assets/section13.jpg" alt=""></figure>
-<figure class="frame s14-frame" aria-hidden="true"><img id="s14-img" src="assets/section14.jpg" alt=""></figure>
-
-<figure class="frame s15-frame" aria-hidden="true">
-<img id="s15-img" src="assets/section15.jpg" alt="">
-</figure>
-
-<section class="s1-wrap" id="s1-wrap"></section>
-<div class="s1-overlay">
-<div class="s1-rail">
-<div class="s1-text" id="s1-text">
-<p style="color:#777;" dir="rtl">רחוב יעקב מוזר, תמ״א 38/2, הריסה ובנייה מחדש, תל אביב, 2025.</p>
-<p><strong>ירוק תמ״א</strong>: הרבע הראשון של המאה ה־21 התאפיין בצמיחה מהירה בתל אביב–יפו. אוכלוסיית העיר גדלה מכ־350,000 תושבים בשנת 2000 לכ־500,000 בשנת 2025. האזור המטרופוליטני התרחב מכ־2.74 מיליון לכ־4.5 מיליון, ומספר היוממים הנכנסים לעיר מדי יום גדל מכ־250,000 לכ־300,000.</p>
-<p>עד 2010 רוב המרקם העירוני של תוכנית גדס נשמר כמעט במלואו. היישום המעשי של תמ״א 38/2 – תוכנית מתאר ארצית לחיזוק מבנים נגד רעידות אדמה – החל בעקבות תיקון 2 (2010–2011), שאפשר לראשונה מנגנון של הריסה ובנייה מחדש ככלי התחדשות עירונית.</p>
-<p>בתל אביב–יפו, במיוחד ברובעים 3 ו־4 ובאזורים בעלי ביקוש גבוה במרכז ובצפון העיר (רובעים 1, 2 ו־5), הצטלבה התמ״א עם ערכי קרקע גבוהים, ביקוש למגורים ומלאי רחב של בניינים בני 2–4 קומות על מגרשים קטנים עד בינוניים שאינם עומדים בתקני רעידות אדמה מעודכנים ואין בהם מעליות, ממ״דים וחניה.</p>
-<p>האפשרות להכפלת מספר הדירות הקיימות בבניין הפכה את ההריסה והבנייה מחדש לכלכלית עבור יזמים ובעלי נכסים.</p>
-<p>מ־2012 ואילך, קידמה העירייה תוכניות לרובעי העיר השונים המיישמות את עקרונות תוכנית המתאר של תל אביב–יפו תא/5000, שקבעו הגדרות מחייבות לגובה, צפיפות וצורת הבינוי וסיפקו מסגרת לתיאום פעילות השוק. תא/5000 הציגה צפי צמיחה באמצעות טיפוסי גובה (4–8–15–40+ קומות), ששימשו כלי להערכת קיבולת עירונית, תשתיות וזכויות בנייה, תוך הבחנה בין אזורים לחיזוק ושימור לבין מוקדי ציפוף.</p> 
-<p>מסגרות אלו הניחו את הבסיס למימוש יזמי נרחב של הריסה ובנייה מחדש במגרשים במרקם גדס.</p>
-</div>
-</div>
-</div>
-
-<section class="s2-wrap" id="s2-wrap"></section>
-<div class="s2-overlay">
-<div class="s2-rail">
-<div class="s2-text" id="s2-text">
-<p><strong>חלקות תמ״א</strong>: בשנים האחרונות תל אביב מתחדשת גם לגובה וגם לעומק, עם תוספת קומות וחניונים תת־קרקעיים הנחפרים מתחת לבניינים הוותיקים. מרתפי החניה החדשים מגיעים לעומק של כמה מפלסים, ומתפשטים כמעט עד לקווי הגבול הקדמיים והצידיים של המגרש ויוצרים משטח בטון רציף שמעליו אפשר לגדל רק גינון ״רדוד״ במצע מנותק.</p>
-<p>כדי למנוע אטימה מלאה של הקרקע וכדי להתמודד עם נגר עילי וניקוז, דורשות הרשויות להותיר ״שטח חלחול״ – בדרך כלל כ־15–20 אחוזים משטח המגרש – המוגדר כקרקע טבעית, ללא בנייה תת־קרקעית. זהו האזור היחיד המספק עומק אמיתי לשורשי עצים גדולים וחופת עצים רחבה אשר מעל תקרת הבטון אין להם מקום.</p>
-<p>כתוצאה מכך, הולך ומצטמצם שטח הקרקע במגרשים פרטיים אשר מסוגל לשאת עצים משמעותיים – כאלה שמתממשקים עם הרחוב, נותנים צל ומשנים את המיקרו־אקלים העירוני. במקום כ־60 אחוזי קרקע טבעית בחלקת גדס, נותרו כיום 20–30 אחוזים בלבד, בדרך כלל בצדי המגרשים או מאחור, הרחק מקו הרחוב.</p>
-<p>במפגש עם המרחב הציבורי נשארות רק אמבטיות בטון מוגבהות, במה לגינון ״בונסאי״ מעוצב, הרחק מהעצים רחבי הנוף שיכלו להעניק צל, לקדם הליכות, רווחה נפשית ואפילו פרי.</p>
-<p>לפי פקודת היערות, כל פגיעה בעץ בוגר בפרויקטים של הריסה ובנייה לפי תמ״א 38/2 מחייבת אישור. הבקשה מוגשת על ידי היזם או בעל ההיתר לפקיד היערות המוסמך וכוללת מיפוי מפורט של העצים במגרש – מיקום, מין, קוטר הגזע, מצבם הבריאותי וערכם הנופי – לצד נימוק תכנוני לבקשה, לרוב חפירת מרתפי חניה, ביסוס מבנה או קווי בניין.</p>
-<p>באופן פורמלי, הליך הבדיקה קובע היררכיה ברורה: שימור העץ במקומו, העתקתו בתחום המגרש או מחוצה לו, ורק בהיעדר חלופה – כריתה.</p>
-</div>
-</div>
-</div>
-
-<section class="galA-left-wrap" id="galA-wrap"></section>
-
-<section class="sTAMA-wrap" id="sTAMA-wrap"></section>
-<div class="sTAMA-overlay">
-<div class="sTAMA-rail">
-<div class="sTAMA-text" id="sTAMA-text">
-<p>אולם בפועל, חפירה תת־קרקעית מלאה מבטלת כמעט מראש את האפשרות לשימור או העתקה של עצים בוגרים או השבה מספרית של העצים שאינם עוד. עומק החפירה, פריסת המרתפים עד קווי הגבול והיעדר קרקע רציפה הופכים את שלבי השימור וההעתקה תיאורטיים בעיקרם.</p>
-<p>מרבית הבקשות מסתיימות בכריתה, ולרוב נגבה כופר עצים של כ־700 ש״ח לעץ, המועבר לרשות המקומית או לקרן ייעודית. מנגנון זה מאפשר את המשך קידום הפרויקט תוך עמידה פורמלית בדרישות החוק, אך מתפקד בפועל כהמרה של נכס אקולוגי מקומי בתשלום כספי מוגבל.</p>
-<p>נטיעת עצים חלופיים אינה מחויבת להתממש במגרש המקורי או בסביבתו הקרובה ולעיתים מתבצעת באתרים מרוחקים שאינם קשורים לחלקה המקורית. כך, בעוד שהפיצוי מתקיים ברמה העירונית, התרומה המקומית של העץ – צל, ויסות אקלימי, רצף נופי וחוויית רחוב – אובדת באופן בלתי הפיך. תהליך זה מוחק בהדרגה את מרחב הביניים הצמחי ואת המעטפת הירוקה אשר מאפיינת את רקמת גדס.</p>
-<p>מנגנון אישור הכריתה בתמ״א 38/2 יוצר פער מובנה בין כוונת המדיניות לשימור עצים לבין התוצאה בשטח: שימור מוצהר לצד כריתה שיטתית, והסתמכות על פיצוי כספי שאינו משיב את הירוק האזרחי למקומו. גם עצי רחוב הנמצאים בתוך אזורי בטיחות אש בפרויקטים או סמוך לחדרי טרנספורמציה מוסרים בדרך כלל, מה שמפחית עוד יותר את הצמחייה לאורך המדרכות.</p>
-<p>כך, תמ״א 38/2 עוקרת באופן שיטתי את שורשי הירוק האזרחי של תל אביב – עץ אחר עץ, מגרש אחר מגרש. הבניינים מתרחבים, החניה התת־קרקעית מחסלת את עומק הקרקע, וגינות רחוב מוצלות נעלמות לטובת שיחים דקורטיביים ועצי נוי. גינות התמ״א מחליפות את החופה הירוקה החיה ואת החיים בין העלים בעיר.</p>
-</div>
-</div>
-</div>
-
-<section class="s3-wrap" id="s3-wrap"></section>
-
-<section class="s4-wrap" id="s4-wrap"></section>
-<div class="s4-overlay">
-<div class="s4-rail">
-<div class="s4-text" id="s4-text">
-<p style="color:#777;">רחוב אלכסנדר ינאי, פינוי חלקה, תמ״א 38/2, תל אביב, 2025.</p>
-<p><strong>דירות תמ״א</strong>: טיפוסי המגורים המשותפים שהתפתחו בהשפעת תוכנית גדס היו בעיקר מבנים בני 3–5 קומות, ובהם לרוב 3–4 דירות בקומה. כל דירה מוקמה בפינת הבניין סביב גרעין מדרגות מרכזי – תצורה שהבטיחה חדירה מיטבית של אוויר ואור טבעי לכל יחידות הדיור.</p>
-<p>מבנים אלו הוקמו כבניינים בודדים, צמדי בניינים בעלי קיר משותף על פני שני מגרשים, או כמעונות עובדים שנבנו באיחוד מגרשי הבלוק, בלב הסופר־בלוק.</p>
-<p>הדירות לא היו סגורות בתוך עצמן, אלא נטועות במרחב ירוק שנחווה מכל חלון. עצי הסיגלון, הלימון והצאלון נשקפו מחזיתות הבניין ומגבו, ואליהם נלוו ציוצי ציפורים ומרקם החיים העלעלי של הבלוק, הסופר־בלוק והרחוב. כך התרחבה חוויית המגורים מעבר לגבולות הדירה, אל ״מרחב ביניים״ רך וירוק שקיים קשר יומיומי עם הסביבה.</p>
-<p>במסגרת מיזמי תמ״א 38/2 (הריסה ובנייה) ברקמת גדס, היחס בין הבנוי לשטח הירוק מתהפך. בעוד שלכל דירה מתווספים עד כ־16 מ״ר ותכסית המבנה גדלה בכ־20%, השטח המיועד לשתילה מצטמצם בכמחצית – מכ־60% משטח המגרש לכ־30% בלבד.</p>
-<p>המגורים הופכים מופנמים יותר: היכולת לשתול עצים משמעותיים בחזיתות כמעט נעלמת, ובייחוד בדירות הפונות לרחוב – חלונות הדירה כבר אינם פוגשים בצמרות העצים.</p>
-<p>במקביל, המרווחים שבין הבניינים משנים את פניהם. חללים שבעבר תפקדו כמרחב ירוק משותף ומבודד הופכים למרחבים טכניים – ירידה לחניון, מעברי שירות, גדרות, קירות תומכים ואדניות מוגבהות. במקום מעטפת ירוקה ורציפה מתהווה כעת חוויית מגורים עירונית חשופה, המשפיעה לרעה על הטמפרטורה, על האקוסטיקה ועל תחושת הפרטיות.</p>
-<p>שינוי זה אינו עוצר בגבולות המגרש הבודד. ככל שה״ירוק האזרחי״ נסוג מחזית הרחוב ומוחלף בשיחים ובעצים קטנים לאחר השלמת הפרויקט, כלל בתי הגידול של העיר משתנים. הרצף המוריק של צמרות עצים בנות מאה, שבעבר היכו שורש ברחבי הבלוק והסופר־בלוק, מוחלף כעת בגינון דקורטיבי וגזום.</p>
-<p>היעלמותו של ה״חדר עם נוף לירוק״ משנה מהיסוד את חוויית המגורים העירונית. זוהי התרחקות מחזונו של גדס ״בזכות העלים אנו חיים״ לעבר עידן של עיר שכולה תמ״א, שבה גינות נוי ובהן שיחים ועצים קטנים מבקשים להחליף את הצמחייה העשירה ואת יצורי הענק בני המאה שצמחו ברחובות גדס. במקום רחובות עשירים בעצים עבותים ומוריקים, נצפית כעת אסופה של כניסות מטופחות אך מבוטנות, הדלות בצל ובחיים שבין העלים.</p>
-</div>
-</div>
-</div>
-
-<section class="sMapA-wrap" id="sMapA-wrap"></section>
-
-<section class="s5-wrap" id="s5-wrap"></section>
-<div class="s5-overlay">
-<div class="s5-rail">
-<div class="s5-text" id="s5-text">
-<p style="color:#777; margin-bottom:0.25em;"><strong>מקרא</strong></p>
-<p style="color:#777; margin-top:0;">
-<span style="color:#636466; font-weight:700;">┃</span> חלקות / מגרשים<br>
-<span style="color:#e7bac6;">■</span> היתרי בנייה ואישורים מאושרים (2025)<br>
-<span style="color:#00a95c;">●</span> עצים קיימים<br>
-<span style="color:#e61e26;">●</span> עצים בסיכון
-</p>
-<p><strong>מפת עצים בסיכון</strong> מצליבה אלגוריתמית את מפת עצי העיר עם מפת המגרשים שבשנת 2025 קיבלו היתר בנייה או שמצויים בתהליכים להיתר בנייה. בתוך כל מגרש כזה, העצים נתונים בסכנת כריתה בסיכוי גבוה עקב הפיתוח ועל כן מסומנים באדום.</p>
-<p>המפה ממחישה את ההשפעה החמורה המצטברת של הבינוי החדש על המרקם של הירוק האזרחי בעיר. השפעות אלו נבחנות לרוב ברמת ההיתר הבודד, ולא נבחנת התוצאה המצרפית של כלל פרויקטי תמ״א 38/2 ברמה העירונית.</p>
-<p><strong>אלכסנדר ינאי: סיפורו של רחוב ירוק</strong>. אגודת הדיור השיתופית ״רימונה״ ברחוב אלכסנדר ינאי מייצגת מפגש ייחודי בין בעלות פרטית, ניהול קהילתי ותוכנית גדס. שמה (שילוב של רימון ורומניה) משקף את מוצא מייסדיה – אנשי מקצוע יהודים שעלו מרומניה והקימו את בתיהם בין השנים 1945–1952 בלב סופר־בלוק בצפון העיר, התחום בין שדרות נורדאו, אבן גבירול, הורקנוס ויהושע בן נון.</p>
-<p>מבני המגורים הוקמו על שני מגרשים מאוחדים כצמד בנייני מראה בני ארבע קומות החולקים קיר משותף. אסטרטגיה זו איחדה את הכניסה מהרחוב והבטיחה מיקסום של כיווני אוויר ונוף לכל הדירות. חשוב מכך, איחוד המגרשים אפשר יצירת גינות משותפות נדיבות בחזית ובעורף.</p>
-<p>הרחוב מתאפיין בחופת עצים צפופה יוצאת דופן המשתרעת על כ־13 דונם. המין הבולט הוא ברכיכטון אדרי, המאופיין בפריחה אדומה, ולצדו פיקוס השדרות, עצי הדר ועצי נוי כגון ברוש מצוי, תמר ודרקונית קנרית, מיש גשר הזיו, אלמוגן וקלסטימון. מאות העצים הבוגרים יוצרים רצף צמרות המעניק חיות מוצלת ועלעלית לפנים הסופר־בלוק.</p>
-<p>כיום, במסגרת תוכניות תמ״א 38/2, מודל הניהול השיתופי מוחלף בפרויקטים יזמיים המשנים את אופי המגורים ונוף הגינות. הבניינים המקוריים מוחלפים במבנים בני שש קומות המגדילים את תכסית הבנייה ב־11–20 אחוז. החפירה התת־קרקעית לחניה תופסת כ־72% משטח המגרשים, דבר המוביל לאובדן קריטי של אדמה עמוקה ולצמצום השטח הירוק במחצית (מ־56 אחוזים ל־28 אחוזים בלבד).</p>
-<p>כתוצאה מכך, 41 עצים בוגרים בתחום המגרשים נמצאים בסכנת כריתה מיידית, ואיתם נגדעת חוויית המגורים הירוקה. על פי חוות הדעת, יש לשמר עץ אחד בלבד בתוך גבולות המגרשים; חמשת העצים האחרים שהומלצו לשימור נמצאים מחוץ לגבולות המגרש. ללא המלצה על העתקה, אושרה כריתתם של 35 מתוך 41 העצים (85%).</p>
-</div>
-</div>
-</div>
-
-<section class="galB-center-wrap" id="galB-wrap"></section>
-
-<section class="s8-wrap" id="s8-wrap"></section>
-
-<section class="s9-wrap" id="s9-wrap"></section>
-<div class="s9-overlay">
-<div class="s9-rail">
-<div class="s9-text" id="s9-text">
-<p style="color:#777;">אדניות בטון על גבי תקרת חניון לגינות תמ״א, רחוב בן סרוק, תל אביב, 2025.</p>
-<p><strong>גינות תמ״א</strong>: בהשראת ה״ירוק האזרחי״ של גדס, כ־40 אחוז מעצי תל אביב–יפו (כ־110,000 עצים) גדלים במגרשים פרטיים הכוללים תמהיל של עצים בעלי שורשים עמוקים המייצבים קרקעות חוליות ועמידים לבצורת, לצד עצי חופה היוצרים צל נרחב.</p>
-<p>יחד, חופותיהם משתרעות מעל חצרות, מדרכות ורחובות, ויוצרות בית גידול ירוק ורציף הממתן טמפרטורות ותומך במגוון הביולוגי וברווחה העירונית.</p>
-<p>כאשר מגרש עובר תמ״א 38/2, האתר כולו נחפר. הדבר מביא לעקירת עצי פיקוס, המצויים ב־35% מהמגרשים ומספקים את רוב הצל הפונקציונלי. ייעקרו גם עצי פרי כהדרים ורימונים ב־25% מהמגרשים, ענקי צל כצאלון וסיגלון ב־10%, ועצי עוגן אנכיים כברוש ואראוקריה ב־10%. דקלים, שיחים וקקטוסים, אף שהם דומיננטיים מספרית, מספקים ערך צל זניח ונתפסים כמינים שניתנים להחלפה בקלות.</p>
-<p>במגרש גדס טיפוסי (400–500 מ״ר) השינוי דרמטי. לפני ההתחדשות, ארבעה עד חמישה עצי צמרת בוגרים מספקים כ־80% צל מעל השטח הפתוח. לאחר הפרויקט, ״גינות הפודיום״ מכילות בדרך כלל עצים קטנים בתוך מכלים מעל תקרת החניון, המספקים לא יותר מ־20% כיסוי צל.</p>
-<p>תמהיל המינים לנטיעה חלופית משתנה מיסודו. העצים נבחרים לפי מערכות שורשים לא פולשניות, מה שמוביל לשימוש במינים קישוטיים כפלומריה ובוהיניה, המספקים כ־70 אחוז פחות צל. שורשיהם המוגבלים במכלים רדודים הופכים אותם ל״גרסאות בונסאי״ של שלל עצי העיר שהשפיעו אקלימית. כדי לפשט תחזוקה, נסיגות הבנייה שהיו בעבר קרקע טבעית מוחלפות לרוב בריצוף.</p>
-<p>התוצאה הסופית בכל מגרש תמ״א 38/2 היא אובדן חופת עץ של כ־65 אחוזים, ירידה במגוון הביולוגי ופגיעה במסדרונות המעבר של ציפורים ומאביקים שמותירים גינות תמ״א המנותקות ברובן מן התהליכים האקולוגיים שהתקיימו בעבר במרחב הירוק האזרחי של העיר.</p>
-</div>
-</div>
-</div>
-
-<section class="galC-left-wrap" id="galC-wrap"></section>
-
-<section class="s11-wrap" id="s11-wrap"></section>
-<div class="s11-overlay">
-<div class="s11-rail">
-<div class="s11-text" id="s11-text">
-<p><strong>מבחן הלחץ של המאה</strong>: במרץ 2020, מגפת הקורונה שינתה את חיי היומיום בתל אביב–יפו, בדומה לערים רבות בעולם. כשהתנועה הוגבלה באופן מחמיר – תחילה לרדיוס של 100 מטרים ובהמשך ל־500 מטרים ולקילומטר – התנהגות העיר השתנתה לחלוטין לעבר אורח חיים שכונתי ול״הכול מהבית״.</p>
-<p>כמעט מאה שנה לאחר שפטריק גדס הגה את החזון הירוק לתל אביב, חוותה העיר ״שירת ברבור״ מודרנית. בעת צורך, התושבים הסבו חצרות קדמיות ואחוריות משותפות, יחד עם גגות, למרחבי פנאי באוויר הפתוח עבור הדיירים. שווקים שכונתיים קהילתיים צצו בגינות גדס הפנימיות ברחבי הסופר־בלוקים, בעוד שספסלי השדרות שימשו כשולחנות עבודה מאולתרים ולטובת ״נמנומי זום״.</p>
-<p>המרחבים הציבוריים המקומיים עברו שינוי תפקודי עם ביקוש גואה. רחובות ללא מכוניות הוחזרו להולכי הרגל, מסעדות התרחבו למדרכות, וכיכרות העיר אירחו תשתיות חיוניות. הפארקים והגינות הפכו לאזורי פיקניק עם ״שמירת מרחק״ עבור משלוחי אוכל ומפגשים באוויר הפתוח. החופים, שהתרוקנו מתיירים, הציעו מפלט שקט. בזמן זה תושבי העיר אימצו אל ליבם, ולו באופן זמני, את שורשיה המקוריים כ״עיר הגנים״.</p>
-
-<p>בעידן שלאחר הקורונה, הצטלבות של אירועים בלתי תלויים התגבשה לכדי ״מבחן לחץ״ מערכתי עבור תל אביב–יפו, בדיוק במלאת מאה שנה לעיר הגנים.</p>
-<p>בתקופה זו התערער מודל הכנסות העירייה מארנונה עסקית בשל ירידה בביקוש למגדלי המשרדים; חיי היומיום בעיר לוו בהפרעות קשות בגלל עבודות בנייה נרחבות של קווי הרכבת הקלה – הירוק והסגול; פינוי שדה דב והקמת רובע צפוני הובלו על ידי אינטרסים יזמיים; ותוקפה של תמ״א 38 עמד לפקוע. כל אלו קוראים תיגר על התפקוד והלוגיקה המרחבית ה״ירוקה״ של העיר.</p>
-<p>כשמוסיפים לכך את משבר הדיור ועליית יוקר המחיה, לצד הטראומה החריפה של מלחמת עזה ומתקפות הטילים מאיראן, ניכרת התחזקותם של כוחות המקדמים נסיגה דרמטית מעקרונות היסוד של תפיסת ״הירוק האזרחי״ של גדס.</p>
-<p>השיבוש הפיזי המיידי ביותר ברקמת גדס הוא הפרויקט של הקמת קווי הרכבת הקלה. במשך יותר מעשור (לפי התחזיות), מרחבים ציבוריים מוסבים לאזורי התארגנות ותפעול; במקביל, הקמת הקווים ברחובות הראשיים – אבן גבירול, ארלוזורוב, בן יהודה ואלנבי – מערערת את רשת הרחובות ה״ניטרלית״ והרב־תפקודית שהגדירה את החיוניות ואת הזרימה הרציפה של הרקמה ההיסטורית.</p>
-<p><strong>הקו הירוק ואבן גבירול</strong>: הפיכת רחוב אבן גבירול למסדרון מקוטע של חנויות סגורות עקב עבודות הבנייה – מצב של ״תרדמה זמנית״ – מאיימת על הישרדותה של המערכת האקולוגית הקמעונאית ועל תפקידו של הרחוב כ״עמוד שדרה״ מרכזי בציר צפון–דרום.</p>
-<p><strong>הקו הסגול ולוגיקת ה״חד־סטרי״</strong>: עיצובם מחדש של מקטעים ברחובות ארלוזורוב, בן יהודה ואלנבי לפי לוגיקת תנועה חד־סטרית משבש את הגמישות הדו־כיוונית של תוכנית גדס. צמצום ההיקף התפקודי של רחובות אלו מבטא תיעדוף של תשתית תחבורתית מטרופולינית על פני תנועה וחיים עירוניים ושכונתיים מקומיים.</p>
-<p><strong>הצרת רחוב המלך ג׳ורג׳</strong>: שינויים משמעותיים ברחוב המלך ג׳ורג׳ כוללים שינוי של חתך הרחוב ומעבר לתנועה חד־סטרית איטית, הפוגעים במסחר ומצמצמים את הקישוריות של ״עיר הגנים״ ההיסטורית.</p>
-<p>אמנם המטרה היא הגברת ההליכתיות והמיקרו־מוביליות תוך צמצום התלות ברכב פרטי, אך ההשפעה ארוכת הטווח על החיוניות הרב־תפקודית של רשת גדס המקורית נותרה בגדר נעלם עירוני עמוק.</p>
-<p style="color:#777;">עבודות הקו הסגול של הרכבת הקלה, רחובות בן יהודה וארלוזורוב, תל אביב, 2025.</p>
-</div>
-</div>
-</div>
-
-<section class="s12-wrap" id="s12-wrap"></section>
-
-<section class="s13-wrap" id="s13-wrap"></section>
-<div class="s13-overlay">
-<div class="s13-rail">
-<div class="s13-text" id="s13-text">
-<p><strong>צמיחה מעבר לירוק</strong>: ה״התמגדלות״ של תל אביב, שתפסה תאוצה מסוף שנות ה־90 ועד היום, מהווה סטייה רדיקלית מהמארג של תוכנית גדס, שהתאפיין בקנה מידה עקבי של 4 עד 6 קומות. בתוך המרקם ההיסטורי, התפרצויות של מגדלים התרחשו בעיקר בסופר־בלוקים במגרשים שאוכלסו בעבר על ידי מוסדות, או במתחמים בלתי בנויים ושנויים במחלוקת שטרם עברו פרצלציה.</p>
-<p>פרויקט רובע לב העיר (2004–2005) המשחזר את מודל המגורים של ״חומה ומגדל״, סימן את המחיקה הראשונה של יחסי הגומלין הבלתי דטרמיניסטיים בין החלקה, הגינה, הבלוק והרחוב. באמצעות תפיסת סופר־בלוק שלם, הפרויקט רוקן את ליבתו ליצירת שטח פרטי פתוח (שפ״פ) רחב מידות, המוקף בטבעת מגורים בת שש קומות ובמגדל מגורים.</p>
-<p>במקביל, שדרות רוטשילד עברו טרנספורמציה למרכז עסקים ראשי עתיר־גובה. שינוי זה החל עם מגדל אלרוב (1999) והגיע לשיאו בעשור השני של המאה ה־21 עם אייקונים מזוגגים כמו מגדל הבנק הבינלאומי הראשון (2010) ומגדל מאיר על רוטשילד (2015).</p>
-<p>החריגה האנכית נדדה צפונה לציר ארלוזורוב, אל אתר מוסך דן לשעבר. שם, השלמת הפרויקטים ארלוזורוב 17 (2019) וארלוזורוב 10 הכפילה את צפיפות האתר, תוך שימוש בגג חניון תת־קרקעי כמצע לגינת משחקים הממלאת את יתרת הסופר־בלוק.</p>
-<p>מגדל אסותא אימץ לוגיקה דומה והצטרף לשורה של ״חריגים״ מתנשאים. כיום מגיעה פריצה זו לשיאה בליבת המינהל העירוני ברחוב אבן גבירול. עם הקמת ״אי״ של מגדלי יזמים ובית העירייה והמחוז החדש באתר סומייל, המעבר הושלם והירוק האזרחי של גדס הומר בנדל״ן.</p>
-<p>בשנת 2019 נסגר שדה דב ופינה את מקומו להרחבה צפונית, המשמשת אנטיתזה יזמית לעיר הגנים המכוננת.</p>
-</div>
-</div>
-</div>
-
-<section class="s14-wrap" id="s14-wrap"></section>
-<div class="s14-overlay">
-<div class="s14-rail">
-<div class="s14-text" id="s14-text">
-<p>אף שתוכננה בראשית שנות ה־2000 כ״אודה לגדס״ בת־קיימא, הרובע מורכב מסדרה של מבננים בבעלות יזם יחיד. סופר־בלוקים עצומים אלה, שמידותיהם מגיעות לכ־150 על כ־250 מטר בממוצע (כ־37,500 מ״ר ל״חלקת ענק״), מייצגים מוטציה מוגדלת של לוגיקת ה״חומה ומגדל״ לעתיד הרובע הצפוני.</p>
-<p>במודל זה, שטח ירוק פרטי פתוח (שפ״פ) תחום בהיקפו על ידי דופן מגורים בת שמונה קומות ושניים עד ארבעה מגדלים; הרכב המשיג צפיפות נטו גבוהה של כ־35–50 יחידות דיור לדונם תחת מערכת בינארית של ירוק (פרטי מול ציבורי).</p>
-<p>כאן, רחוב אבן גבירול מתרחב לעורק תחבורתי בן שישה נתיבים הממשיך צפונה כציר המסחרי המרכזי, הנחצה על ידי רחובות ראשיים בציר מזרח–מערב המשרתים את המבננים וקושרים אותם לפארק חופי חדש ולים.</p>
-<p>המעבר לתכנון בקנה מידה רובעי עוגן רשמית בשנת 2024, כאשר עיריית תל אביב אפשרה את פקיעת תוקפה של מסגרת תמ״א 38. במקומה אומצה תוכנית תא/5050 (ובצידה העדכון האסטרטגי הרחב תא/5500), המתרחקת מחיזוק מבנים בודדים לטובת ניהול התחדשות בהתרכזות ב״מלאי בניינים״ (נפח, גובה, צפיפות) ברמת הרובע, ללא התייחסות משמעותית לתשתית צמחית בעיר.</p>
-<p>במלאת מאה שנים לתוכנית גדס, מוקד הפיתוח השתנה מהיסוד. העיר נוטשת את הלוגיקה המרחבית הירוקה של תל אביב ואת מורשת הירוק האזרחי השיתופי שלה – אותו מקור חוסן צמחי ועבות ששימש כנכס האמיתי והצומח תמידית של העיר. תחת זאת, תל אביב מאמצת מודל רובעי מבוטן מונע יזמים, שבו העתיד לחיים עלעליים נותר בלתי נזרע.</p>
-<p style="color:#777;">עבודות עפר, סוללה, שדה דב, תל אביב, 2025.</p>
-</div>
-</div>
-</div>
-
-<section class="s15-wrap" id="s15-wrap"></section>
-<div class="s15-overlay">
-<div class="s15-rail">
-<div class="s15-text" id="s15-text">
-<p><strong>גרדניסיטי</strong> אוצרות, עיצוב, כתיבה, מדיה:<br>
-<a href="https://www.megama.net/project/geddes-tlv/" target="_blank" rel="noopener noreferrer">Megama</a> / רבקה שטרנברג, קרן אבני</p>
-<p><strong>זכויות צילומים</strong><br>
-1, 8 – נעמה מישר<br>
-6 – גלית שיף<br>
-2–5, 7, 9–20 – רבקה שטרנברג, קרן אבני
-</p>
-<p><strong>ציטוטי גדס:</strong><br>
-<a href="https://www.lieblinghaus.org/_files/ugd/868ac5_181a5d38e90f4dee8b0ebab2f9e2051a.pdf" target="_blank" rel="noopener noreferrer" lang="en" dir="ltr"><em>By Leaves We Live: The Geddes Report and Impressions of a Garden City</em></a>
-</p>
-<p>
-<a href="https://gardenicity.net/Gardenicity-WDGS-Scrolly-HE/">מה ראה גדס?</a><br>
-<a href="https://gardenicity.net/Gardenicity-CivicGreen-Scrolly-HE/">ירוק אזרחי</a><br>
-<a href="https://gardenicity.net/Gardenicity-Growth-Scrolly-HE/">צמיחה</a><br>
-<span class="dead-link">הזנה</span><br>
-<span class="dead-link">יעדים עלעליים</span><br>
-<a href="https://gardenicity.net/Gardenicity-Growth-Scrolly/" lang="en" hreflang="en">EN / אנ</a>
-</p>
-<p>
-  בתמיכת <a href="https://pershingsquarephilanthropies.org/" target="_blank" rel="noopener noreferrer">קרן פרשינג סקוור</a>
-</p>
-</div>
-</div>
-</div>
-
-<section class="after"></section>
-
-<script src="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.js"></script>
 
 <script>
-(function(){
-const root=document.documentElement;
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const easeInOutCubic=t=>t<0.5?4*t*t*t:1-Math.pow(-2
+/* One line per sentence, one [ ] per paragraph */
+const TEXT=[
+ ['פטריק גדס ביקר בפלשתינה בשנים 1919, 1920 ו־1925, ובביקורו האחרון הוזמן לתכנן את תוכנית המתאר הראשונה של תל אביב.',
+  'הוא הגה תוכנית מרחבית ירוקה, עמידה ואדפטיבית, המשלבת גינות, מוסדות אזרחיים ותשתיות ציבוריות ופרטיות, והניחה את היסודות לעיר גנים מודרנית בחולות.'],
+ ['בהשראת מערכות ביולוגיות ועקרון הסרנדיפיטי, טיפחה תוכנית גדס השקעה ציבורית־פרטית מחוללת, המעצבת את חיי היומיום העלעליים של תל אביב כבר למעלה ממאה שנה.',
+  'כ־60% מהשטחים הירוקים בעיר מצויים במרחב הציבורי, וכ־40% במגרשים פרטיים.',
+  'ה״ירוק האזרחי״ הוא המורשת המכוננת של תל אביב של גדס: מסגרת ירוקה חיה, רב־שכבתית ולא דטרמיניסטית, השזורה במרקם המרחבי, האקולוגי והחברתי של העיר.'],
+ ['כיום, עם כחצי מיליון תושבים וכ־300,000 יוממים מדי יום, נתונה מורשת זו ללחצי פיתוח גוברים.',
+  'פיתוח נדל״ני בקנה מידה גדול, הרחבת תשתיות, שינויי אקלים, תמורות דמוגרפיות, פערים חברתיים וכלכליים וסכסוך אזורי מתמשך משנים את פני החיים בעיר.',
+  'תמורות אלו חושפות נקודות תורפה חדשות במארג התשתיות הירוקות, הציבוריות והפרטיות, ומאתגרות את יסודותיה הירוקים של העיר.']
+];
+const $=id=>document.getElementById(id),clamp=v=>Math.min(1,Math.max(0,v));
+const easeInOutCubic=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const pin=document.querySelector('.pin'),hero=$('hero'),grid=$('grid');
+
+/* text: one step per sentence, one sentence on screen at a time */
+TEXT.forEach(par=>par.forEach((s,i)=>{
+  const p=document.createElement('p'),b=document.createElement('span');
+  p.className='step'+(i===par.length-1?(par===TEXT[0]?' grow':''):'');b.textContent=s;
+  p.append(b);$('track').append(p);
+}));
+const collectAt=document.createElement('div');collectAt.className='collect';$('track').append(collectAt);
+const growAt=document.querySelectorAll('.step')[TEXT[0].length]; // squares grow before paragraph 2
+
+/* TREES: photo number, description for screen readers, and optional text on the square ('' = none).
+   Photos are assets/trees/01.webp to 24.webp */
+const TREES=[
+  ['דקל תמר ועצי רחוב',''],
+  ['מחפר על הריסות של בניין',''],
+  ['שביל הליכה מתחת לקשת עצים',''],
+  ['שורת עצי רחוב מאחורי מכוניות חונות',''],
+  ['עצים נוטים מעל רחוב שקט',''],
+  ['הריסות מאחורי גדר בנייה',''],
+  ['פיקוס עם שורשי אוויר לצד רחוב',''],
+  ['גזעי עצים בהירים בגינה קטנה',''],
+  ['עצים מול בניין מגודר',''],
+  ['עץ גבוה מול בניין מגורים',''],
+  ['הריסות בניין לצד רחוב',''],
+  ['רחוב עם עצים וגדרות חיות',''],
+  ['עץ גדול ומסועף מול בניין מגורים',''],
+  ['מגרש בנייה מפונה',''],
+  ['אדם הולך בין גדרות בנייה',''],
+  ['בנייני מגורים מבטון בבנייה',''],
+  ['גינה צפופה עם גדר עץ',''],
+  ['רוכב אופניים מתחת לחופת עצי רחוב',''],
+  ['אישה הולכת על מדרכה מוצלת בעצים',''],
+  ['עצים ועץ מחט מול בניינים לבנים',''],
+  ['פיקוס רב־גזעי במבט מלמטה',''],
+  ['כביש מתחת לחופה ירוקה בהירה',''],
+  ['עץ חשוף מול בניין בבנייה',''],
+  ['רחוב עם עצים ומכוניות חונות','']
+];
+const cells=TREES.map(([alt,text],i)=>{
+  const li=document.createElement('li');li.textContent=text;li.setAttribute('role','img');li.setAttribute('aria-label',alt);
+  if(text) li.classList.add('named');
+  li.style.backgroundImage=`url(assets/trees/${String(i+1).padStart(2,'0')}.webp)`;
+  grid.append(li);return li;
+});
+$('plabel').textContent=TREES[0][1];$('plabel').hidden=!TREES[0][1];
+let from,to,mini,map,size,startShift=0;
+function measure(){
+  const W=pin.clientWidth,H=pin.clientHeight,ph=W<=600,gap=ph?7:10;
+  // the 24 grid decides the one square size used for both 6 and 24
+  const cols=ph?4:W<1000?6:8,rows=24/cols;
+  size=Math.min(180,(W-(ph?32:48)-gap*(cols-1))/cols,(H-(ph?60:70)-gap*(rows-1))/rows);
+  const at=(c,n)=>i=>({x:(W-c*size-(c-1)*gap)/2+(c-1-i%c)*(size+gap),y:(H-n*size-(n-1)*gap)/2+Math.floor(i/c)*(size+gap)});
+  from=at(3,2);to=at(cols,rows);
+  cells.forEach(c=>{c.style.width=c.style.height=size+'px'});
+  // map window: 1100 wide, 16:9 (smaller on low screens, same shape); 106 = title + buttons; trees collapse into its top right corner
+  const aw=ph?W-32:Math.min(W-48,1100,(H-48-106)*16/9),ah=ph?Math.min(H-28,640):aw*9/16+106,ax=(W-aw)/2,ay=(H-ah)/2;
+  const head=ph?42:46,m=ph?14:20;
+  mini=()=>({x:ax+aw-12-m,y:ay+head+12,size:m});
+  const at$=$('atlas');at$.style.cssText+=`;left:${ax}px;top:${ay}px;width:${aw}px;height:${ah}px`;
+  at$.style.setProperty('--head',head+'px');
+  if(map) map.resize();
+  document.documentElement.style.setProperty('--under',ay+6+'px'); // empty space below the map block
+  // title starts near the bottom of the screen, as on the story pages, and rises to the centre
+  startShift=(H-(ph?40:96))-((H-$('col').offsetHeight)/2+$('head').offsetHeight);
+  ask();
+}
+/* OPENING: green with title > full-screen photo > shrinks into Tree 1 while the text already scrolls.
+   Each pair is [start, end] in screens scrolled; text = where the running text begins (vh) */
+const V={photoIn:[1.2,1.85],shrink:[2.05,2.95],bg:[1.87,2.03],trees:2.87,text:315};
+document.documentElement.style.setProperty('--start',V.text+'vh');
+const between=(v,[a,b])=>clamp((v-a)/(b-a));
+/* TIMING. s = screens scrolled, g = progress of 6 -> 24 (0 to 1) */
+let s=null,g=null,c=0,turn=0,last=0,running=false;
+/* BACKGROUND: [screens scrolled, colour]. Add a line to add a colour or an in-between tone */
+const background=()=>[
+  [V.bg[0],'#00a95c'],
+  [V.bg[1],'#eaeeec']
+];
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(from,to,k)=>{const p=rgb(from),q=rgb(to);return `rgb(${p.map((n,j)=>Math.round(n+(q[j]-n)*k))})`};
+function colourAt(v){
+  const BACKGROUND=background();
+  let i=0;while(i<BACKGROUND.length-1&&v>BACKGROUND[i+1][0]) i++;
+  const [a,c]=BACKGROUND[i],[b,d]=BACKGROUND[Math.min(i+1,BACKGROUND.length-1)];
+  const k=b>a?clamp((v-a)/(b-a)):0,p=rgb(c),q=rgb(d);
+  return `rgb(${p.map((n,j)=>Math.round(n+(q[j]-n)*k))})`;
+}
+const lastPic=document.querySelector('.stories article:last-child img');
+const goal=()=>[scrollY/innerHeight,clamp((2.2-growAt.getBoundingClientRect().top/innerHeight)/1.3),
+  clamp((1-collectAt.getBoundingClientRect().top/innerHeight)/1.2),
+  clamp(-lastPic.getBoundingClientRect().bottom/innerHeight/.25)]; // turn = pale to green, starts once the three story images have left the screen; c = trees gathering, 0 to 1
+// each tree shrinks into the corner of the map and disappears there, one after another; scrolling up rebuilds the grid
+const flown=i=>easeInOutCubic(clamp((c-i*.017)/.4));
+const left=i=>1-clamp((flown(i)-.86)/.13); // visibility on arrival
+function gather(i,x,y){const e=flown(i),m=mini(i);return `translate(${x+(m.x-x)*e}px,${y+(m.y-y)*e}px) scale(${1+(m.size/size-1)*e})`}
+function paint(){
+  // 1. title stands at the bottom from the start, rises with the scroll; links fade in
+  const up=clamp(s/.65),rise=up*(2-up),lk=clamp((s-.35)/.3);
+  const gone=clamp((s-.9)/.45); // then fades out in place
+  $('col').style.transform=`translateY(${startShift*(1-rise)}px)`;
+  $('links').style.opacity=lk;$('links').style.pointerEvents=lk>.5?'':'none';
+  // 2. background colour follows the scroll
+  pin.style.backgroundColor=colourAt(s);
+  hero.style.opacity=1-gone;hero.style.filter=gone?`blur(${gone*8}px)`:'';hero.style.visibility=gone===1?'hidden':'visible';
+  // 3. two rows slide apart sideways, the lower one rises into line, then new trees join
+  const mx=easeInOutCubic(clamp(g/.34)),my1=easeInOutCubic(clamp(g/.34)),my2=easeInOutCubic(clamp((g-.2)/.32));
+  cells.forEach((el,i)=>{
+    if(i<6){
+      const a=from(i),b=to(i),my=i<3?my1:my2;
+      el.style.transform=gather(i,a.x+(b.x-a.x)*mx,a.y+(b.y-a.y)*my);
+      el.style.opacity=clamp((s-V.trees-i*.045)/.2)*left(i);
+      if(!i) el.style.visibility='hidden'; // the photo stands in for Tree 1
+    }else{
+      const b=to(i),v=easeInOutCubic(clamp((g-.52-(i-6)*.0215)/.11));
+      el.style.transform=gather(i,b.x,b.y+(1-v)*size*.35);el.style.opacity=v*left(i);
+    }
+  });
+  // 4. photo: full screen <-> the place of Tree 1
+  const W=pin.clientWidth,H=pin.clientHeight,k=easeInOutCubic(between(s,V.shrink)),a=from(0),b=to(0);
+  const X=a.x+(b.x-a.x)*mx,Y=a.y+(b.y-a.y)*my1,ph=$('photo');
+  ph.style.transform=`translate(${X*k}px,${Y*k}px)`;
+  ph.style.width=W+(size-W)*k+'px';ph.style.height=H+(size-H)*k+'px';
+  ph.firstElementChild.style.transform=`scale(${1+.6*k})`;
+  ph.style.opacity=easeInOutCubic(between(s,V.photoIn))*left(0);
+  if(c>0){const e=flown(0),m=mini(0),z=size+(m.size-size)*e; // Tree 1 gathers with the others
+    ph.style.transform=`translate(${X+(m.x-X)*e}px,${Y+(m.y-Y)*e}px)`;ph.style.width=ph.style.height=z+'px'}
+  $('plabel').style.opacity=clamp((k-.92)/.08)*(c>0?0:1);
+  // 5. map window opens as the trees leave
+  const o=easeInOutCubic(clamp((c-.5)/.4)),A=$('atlas');
+  A.style.opacity=o;A.style.visibility=o>.02?'visible':'hidden';
+  if(g>.9) startMap();
+  // 6. page background: pale to green
+  document.documentElement.style.backgroundColor=mix('#eaeeec','#00a95c',turn);
+  $('platform').classList.toggle('green',turn>.6); // text switches from black to white
+}
+function tick(now){ // follow the scroll smoothly
+  const dt=Math.max(0,Math.min(50,now-last)),k=1-Math.exp(-dt/110),[ts,tg,tc,tt]=goal();last=now;
+  if(s===null){s=ts;g=tg;c=tc;turn=tt}
+  s+=(ts-s)*k;g+=(tg-g)*k;c+=(tc-c)*k;turn+=(tt-turn)*(1-Math.exp(-dt/420)); /* 420 = how slowly the green follows; higher is slower */
+  if(Math.abs(ts-s)<.0008&&Math.abs(tg-g)<.0008&&Math.abs(tc-c)<.0008&&Math.abs(tt-turn)<.0008){s=ts;g=tg;c=tc;turn=tt;running=false}
+  paint();if(running) requestAnimationFrame(tick);
+}
+function ask(){if(!running){running=true;last=performance.now();requestAnimationFrame(tick)}}
+addEventListener('scroll',ask,{passive:true});addEventListener('resize',measure);
+$('links').addEventListener('focusin',()=>{const y=innerHeight*.75;if(scrollY<y-20) scrollTo(0,y)});
+/* MAPS: the same two Mapbox styles and starting points as the full-screen map pages */
+const MAPS={
+  civic:{title:'ירוק אזרחי בת״א',url:'https://gardenicity.net/Civic-Green-Map/',style:'mapbox://styles/kavni/cmhkpt4uz00et01pjheur1zc1',center:[34.778726,32.07811],zoom:15.15},
+  risk:{title:'עצים בסיכון בת״א',url:'https://gardenicity.net/Trees_At_Risk/',style:'mapbox://styles/kavni/cmd3iy6e600em01s9duln4zpp',center:[34.7818,32.0853],zoom:15}
+};
+let current='civic',asked=false,moved=false;
+function noMap(){$('nomap').hidden=false}
+function startMap(){ // loads once, shortly before the map is needed
+  if(asked) return;asked=true;
+  const css=document.createElement('link');css.rel='stylesheet';css.href='https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.css';document.head.append(css);
+  const js=document.createElement('script');js.src='https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.js';js.onerror=noMap;
+  js.onload=()=>{
+    if(!mapboxgl.supported()) return noMap();
+    mapboxgl.accessToken='pk.eyJ1Ijoia2F2bmkiLCJhIjoiY2s5YjBqNGY1MGV4aTNobnk0amJncWZweCJ9.gZK_r9CYmb6ZN_mZVmgjNg';const {style,center,zoom}=MAPS[current];
+    try{map=new mapboxgl.Map({container:'map',style,center,zoom,minZoom:10,maxZoom:20,cooperativeGestures:true,locale:{'TouchPanBlocker.Message':'להזזת המפה השתמשו בשתי אצבעות','NavigationControl.ZoomIn':'התקרבות','NavigationControl.ZoomOut':'התרחקות','NavigationControl.ResetBearing':'איפוס לצפון'}})}catch(e){return noMap()}
+    map.addControl(new mapboxgl.NavigationControl({visualizePitch:true}),'top-left');
+    let ok=false;map.on('style.load',()=>{ok=true;$('nomap').hidden=true});map.on('error',()=>{if(!ok) noMap()});
+    map.on('movestart',e=>{if(e.originalEvent) moved=true});
+  };
+  document.head.append(js);
+}
+function showMap(id){
+  current=id;const m=MAPS[id];$('maptitle').textContent=m.title;$('mapopen').href=m.url;$('nomap').querySelector('a').href=m.url;
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===id));
+  if(map){map.setStyle(m.style);if(!moved) map.jumpTo({center:m.center,zoom:m.zoom})} // keeps the reader's place once they have moved the map
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showMap(b.dataset.m));showMap('civic');
+measure();document.fonts.ready.then(measure);
+</script>
+</body>
+</html>
